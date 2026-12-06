@@ -70,13 +70,53 @@ Bugünkü özellikler ve kontroller (tam döküm, koddan, 6 Aralık 2026):
 - C tuşu (koltuğa ışınlan) hiçbir yerde anlatılmıyor.
 - Hikâyedeki tıklanabilir noktalar ile her zaman tıklanabilir cihazlar farklı görünüyor (biri işaretli, diğeri değil).
 
-Hedef (tartışılacak, karar değil):
+### Yeni düzen: taslak (6 Aralık 2026, onay bekliyor)
 
-- Kalıcı tuş listesi kalkacak. Sadece o an işe yarayan 1-3 ipucu, işe yaradığı anda görünecek. Örnek: Botch dümeni ilk aldığında "W ile ileri".
-- Her şey fareyle de yapılabilecek: ekrandaki butonlar, tıklanabilir cihazlar. Tuşlar sadece kısayol olacak.
-- Öğretimi hikâye yapacak. Hubert ya da Botch, kontrolü ilk kez gerektiği anda bir replikle gösterecek. Ders, açılır kutu ya da quiz olmayacak.
-- İstenince açılan tek bir yardım ekranı olacak (örnek: ? tuşu), mod başına bir sayfa.
-- Gereksiz ya da üst üste binen tuşlar birleştirilecek.
+**İlkeler**
+1. Her şey fareyle yapılır; tuşlar sadece kısayol. Ekranda kalıcı tuş listesi yok.
+2. Her girdinin her modda aynı anlamı var:
+   - **Fare:** bakmak ve nişan almak (yürürken bakış, uçarken gemiyi çevirmek, kamerada kadraj).
+   - **WASD:** hareket (yürümek ya da gemiyi sürmek).
+   - **Tekerlek:** yakınlık (uçarken kamera ya da yörünge mesafesi, kamerada lens).
+   - **Boşluk:** o anın ana işi (replik geçmek, dümeni çekmek, deklanşör).
+   - **Tıklama:** cihaza, karaktere ya da gök cismine dokunmak.
+3. Oyuncu bir şeyi ilk kez yapacağı an 1-3 küçük ipucu çıkar. İpucu, o tuş bir kez kullanılınca söner. Bazılarını Botch, Hubert ya da André replikle söyler.
+4. Gerekince açılan tek bir yardım sayfası: Esc menüsünde YARDIM (kısayol: ?). Her mod için bir resimli sayfa.
+
+**Üç mod, tek araç çubuğu**
+- Modlar: YÜRÜ (kabin), UÇ (Botch dümende), KAMERA (André'nin fotoğraf makinesi).
+- Altta tek, ikonlu bir araç çubuğu. Bugünkü uçuş çubuğunun ve dağınık butonların yerini alır:
+  - DÜMEN (Botch)
+  - KAMERA (André)
+  - TARA
+  - DIŞ GÖRÜNÜM
+  - AR
+- Her butonun köşesinde küçük harfle kısayolu yazar (T, F, U, V, I). Tuşları ayrıca bir listede yazmaya gerek kalmaz.
+- Hikâye kontrolleri (önceki/sonraki sahne, baştan, sahne seçimi) kalıcı çubuktan Esc menüsüne taşınır. B, N, R ve M kısayol olarak kalır.
+
+**Sadeleştirmeler**
+- **Gök cismine tıklamak:** Uçarken pencereden gezegene ya da bir uyduya tıklamak gemiyi ona çevirir. Bu, bugünkü Y'nin yerini alır. Kamerada aynı tıklama cisme kilitlenir (bugünkü Tab). Y ve Tab gizli kısayol olarak kalır.
+- **Z/X:** İpuçlarından kalkar; işi tekerlek yapar. Tuşlar gizli kısayol olarak kalır.
+- **Q/E yuvarlanma ve oklar:** Gelişmiş kontrol olur. Sadece yardım sayfasında yazar; asıl yönlendirme fareyle yapılır.
+- **Yörünge:** WASD yine "hareket" demek, ama gezegenin çevresinde. O tuşu yerine araç çubuğunda bir YÖRÜNGE / SERBEST anahtarı olur.
+- **H (kamerada kokpiti gizlemek):** Kamera panelinde bir anahtar olur.
+- **C (koltuğa ışınlanma):** Boş koltuğa tıklanınca oturulur. C gizli kısayol olarak kalır.
+- **Tıklanabilir her şey aynı görünür:** fare üstüne gelince ince bir parıltı, el imleci ve küçük bir etiket çıkar. Hikâye bir şeyin tıklanmasını istiyorsa aynı işaret yavaşça nabız gibi atar.
+- **Menüdeki tuş satırı:** Kalkar. Yerine tek satır gelir: "Yardım: Esc → YARDIM".
+
+**Öğrenme sırası (hikâyenin içinde)**
+- Sahne 1: Fare ile bak, WASD ile yürü, cihaza tıkla. Botch bir şeye bakmanı ister.
+- Sahne 3, yuvarlanma: Boşluk ile dümeni çek. Bugünkü an aynen kalır.
+- Neptün varışı: Botch dümeni alır. İpucu: "W ileri, fare yön". Hubert: "Tekerlek: ne kadar yakın."
+- İlk fotoğraf hedefi: André kamerayı alır. İpucu: "Boşluk çek, tekerlek lens". Filtreler ve kamera paneli ilk çekimden sonra kendini gösterir.
+
+**Uygulama adımları (onaydan sonra)**
+1. Tıklanabilir şeylerin ortak görünüşü (hover, imleç, etiket).
+2. Alttaki ikonlu araç çubuğu; eski uçuş çubuğunu ve sol üstteki tuş listesini kaldırmak.
+3. İlk kullanımda çıkan ipucu sistemi (bir kez görülen ipucu localStorage'da tutulur).
+4. Esc menüsü ve YARDIM sayfası; hikâye çubuğunun buraya taşınması.
+5. Gök cismine tıklayıp dönmek ve kilitlenmek.
+6. Botch, Hubert ve André'nin öğretici replikleri.
 
 ## 2. Hikâye: André'nin gizli motivasyonu
 
