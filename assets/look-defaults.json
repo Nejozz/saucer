@@ -1,0 +1,62 @@
+{
+  "mode": "moebius",
+  "looks": {
+    "moebius": [
+      {
+        "controllers": {
+          "exposure": 1,
+          "ambient occlusion": 0.9,
+          "bloom": 0.32,
+          "shadow softness": 4
+        },
+        "folders": {}
+      },
+      {
+        "controllers": {
+          "line width": 0.7,
+          "silhouette lines": 0,
+          "crease lines": 1,
+          "ink colour": "#120d18"
+        },
+        "folders": {}
+      },
+      {
+        "controllers": {
+          "on / off": 1,
+          "ship surfaces": 0.25,
+          "characters": 0.65,
+          "line spacing": 10.5,
+          "single hatch below": 0.155,
+          "cross hatch below": 0,
+          "paper grain": 0
+        },
+        "folders": {}
+      },
+      {
+        "controllers": {
+          "ceiling light": 10,
+          "front light (pilots)": 20.7,
+          "wall bounce": 0.185,
+          "Hubert glow": 2.0999999999999996,
+          "screen glow": 2.8,
+          "Sun strength at 1 AU": 2.5,
+          "planet sky (0 in space)": 0,
+          "ambient reflections (real look)": 0,
+          "unlit darkness (Moebius)": 0.16
+        },
+        "folders": {}
+      },
+      {
+        "art": 1,
+        "at": 1795397486940,
+        "grade": {
+          "contrast": 1.12,
+          "midtones": 1.12,
+          "saturation": 0.88,
+          "cool": 0.39,
+          "vignette": 0.29
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "sheetsById": {
+    "Act 1": {
+      "staticOverrides": {
+        "byObject": {
+          "Camera": { "takeOver": true, "fov": 66 }
+        }
+      },
+      "sequence": {
+        "subUnitsPerUnit": 30,
+        "length": 6,
+        "type": "PositionalSequence",
+        "tracksByObject": {
+          "Ship": {
+            "trackData": {
+              "shipRoll": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "Ship:[\"roll\"]",
+                "keyframes": [
+                  { "id": "r0", "position": 1.2, "connectedRight": true, "handles": [0.5, 1, 0.42, 0], "type": "bezier", "value": 0 },
+                  { "id": "r1", "position": 2.6, "connectedRight": true, "handles": [0.58, 1, 0.5, 0], "type": "bezier", "value": 6.2832 }
+                ]
+              },
+              "shipSpeed": {
+                "type": "BasicKeyframedTrack",
+                "__debugName": "Ship:[\"speed\"]",
+                "keyframes": [
+                  { "id": "s0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 14 },
+                  { "id": "s1", "position": 1.2, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 260 },
+                  { "id": "s2", "position": 3.4, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 14 }
+                ]
+              }
+            },
+            "trackIdByPropPath": { "[\"roll\"]": "shipRoll", "[\"speed\"]": "shipSpeed" }
+          },
+          "Camera": {
+            "trackData": {
+              "cx": { "type": "BasicKeyframedTrack", "__debugName": "Camera:[\"position\",\"x\"]", "keyframes": [
+                { "id": "cx0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 0 },
+                { "id": "cx1", "position": 2.2, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 0 } ] },
+              "cy": { "type": "BasicKeyframedTrack", "__debugName": "Camera:[\"position\",\"y\"]", "keyframes": [
+                { "id": "cy0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 1.9 },
+                { "id": "cy1", "position": 2.2, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 1.75 } ] },
+              "cz": { "type": "BasicKeyframedTrack", "__debugName": "Camera:[\"position\",\"z\"]", "keyframes": [
+                { "id": "cz0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": 0.3 },
+                { "id": "cz1", "position": 2.2, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": -3.4 } ] },
+              "lz": { "type": "BasicKeyframedTrack", "__debugName": "Camera:[\"lookAt\",\"z\"]", "keyframes": [
+                { "id": "lz0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": -5 },
+                { "id": "lz1", "position": 2.2, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": -1.9 } ] },
+              "takeOver": { "type": "BasicKeyframedTrack", "__debugName": "Camera:[\"takeOver\"]", "keyframes": [
+                { "id": "t0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": true },
+                { "id": "t1", "position": 5.8, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": false } ] }
+            },
+            "trackIdByPropPath": {
+              "[\"position\",\"x\"]": "cx", "[\"position\",\"y\"]": "cy", "[\"position\",\"z\"]": "cz",
+              "[\"lookAt\",\"z\"]": "lz", "[\"takeOver\"]": "takeOver"
+            }
+          },
+          "Hubert": {
+            "trackData": {
+              "mood": { "type": "BasicKeyframedTrack", "__debugName": "Hubert:[\"mood\"]", "keyframes": [
+                { "id": "m0", "position": 0, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": "alarm" },
+                { "id": "m1", "position": 3.2, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": "disapproval" },
+                { "id": "m2", "position": 5.6, "connectedRight": true, "handles": [0.5, 1, 0.5, 0], "type": "bezier", "value": "neutral" } ] }
+            },
+            "trackIdByPropPath": { "[\"mood\"]": "mood" }
+          }
+        }
+      }
+    }
+  },
+  "definitionVersion": "0.4.0",
+  "revisionHistory": ["saucer-demo-1"]
+}

@@ -1,0 +1,11 @@
+# Manual copies from before git; git history replaces them
+backups/
+
+# Downloaded skill zips (the skills themselves live in .claude/skills)
+*.zip
+Claude outputs/
+
+# Local-only Claude settings and macOS clutter
+.claude/settings.local.json
+.DS_Store
+__pycache__/
