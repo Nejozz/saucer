@@ -111,8 +111,8 @@ Bugünkü özellikler ve kontroller (tam döküm, koddan, 6 Aralık 2026):
 - İlk fotoğraf hedefi: André kamerayı alır. İpucu: "Boşluk çek, tekerlek lens". Filtreler ve kamera paneli ilk çekimden sonra kendini gösterir.
 
 **Uygulama adımları (onaydan sonra)**
-1. Tıklanabilir şeylerin ortak görünüşü (hover, imleç, etiket).
-2. Alttaki ikonlu araç çubuğu; eski uçuş çubuğunu ve sol üstteki tuş listesini kaldırmak.
+1. ✅ Tıklanabilir şeylerin ortak görünüşü (hover, imleç, etiket).
+2. ✅ Alttaki ikonlu araç çubuğu; eski uçuş çubuğunu ve sol üstteki tuş listesini kaldırmak.
 3. İlk kullanımda çıkan ipucu sistemi (bir kez görülen ipucu localStorage'da tutulur).
 4. Esc menüsü ve YARDIM sayfası; hikâye çubuğunun buraya taşınması.
 5. Gök cismine tıklayıp dönmek ve kilitlenmek.

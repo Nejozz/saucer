@@ -10,6 +10,23 @@ import { makeSkyAR } from './skyar.js';
 const FILTERS = ['ENHANCED COLOUR', 'METHANE 890 NM', 'INFRARED', 'THERMAL', 'ULTRAVIOLET', 'TRUE COLOUR', 'BLEND'];   // BLEND: three filters as R, G, B, Voyager style
 const FILTER_ORDER = [0, 5, 1, 2, 3, 4, 6];          // the strip and keys 1-7: the colour views first, BLEND last and set apart
 
+// The bottom toolbar: [id, label, key, tooltip]; '|' is a divider. Keys are only shortcuts, shown small in the corner.
+const TOOLS = [
+  ['yoke', 'YOKE', 'T', 'Botch takes the yoke / lets go'], ['orbit', 'ORBIT', 'O', 'Circle the planet / fly free'], '|',
+  ['camera', 'CAMERA', 'F', "André's camera"], ['scan', 'SCAN', 'U', 'Scan what the ship faces'], '|',
+  ['out', 'OUTSIDE', 'V', 'Outside view / cockpit'], ['ar', 'AR', 'I', 'Labels on the glass']
+];
+const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICON = {
+  yoke: svg('<path d="M4 8v3a8 5 0 0 0 16 0V8"/><path d="M4 8h3M17 8h3M12 16v5M9 21h6"/>'),
+  orbit: svg('<ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="3.5"/><circle cx="20.5" cy="9" r="1.2" fill="currentColor"/>'),
+  camera: svg('<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/><circle cx="12" cy="13" r="3.5"/>'),
+  scan: svg('<path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/><path d="M7 12h10"/>'),
+  out: svg('<ellipse cx="12" cy="14" rx="10" ry="3.5"/><path d="M7 12.5a5 4.5 0 0 1 10 0"/><path d="M5 19l-1.5 2M19 19l1.5 2"/>'),
+  ar: svg('<path d="M3 8V4h4M17 4h4v4M21 16v4h-4M7 20H3v-4"/><circle cx="12" cy="12" r="2.5"/><path d="M12 6v2M12 16v2M6 12h2M16 12h2"/>')
+};
+
+// Old on-screen key lists, kept as the source for the help page (roadmap step 4); no longer drawn.
 const LEGEND = {
   fly: 'W / S thrust · SHIFT boost · A / D turn · ↑ ↓ pitch · Q / E roll · Y face planet · U scan · O orbit · F camera + filters · I AR · T let go',
   orbit: 'W A S D circle the planet · SHIFT faster · Z / X or wheel distance · arrows aim · Y face planet · U scan · Q / E tilt · O free flight · F camera + filters · I AR · T let go',
@@ -70,8 +87,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   const st = document.createElement('style');
   st.textContent = `
   .fl { position: fixed; inset: 0; pointer-events: none; z-index: 6; display: none; font-family: ui-monospace, Menlo, monospace; color: #cfe6ff; }
-  .fl-legend { position: absolute; left: 16px; top: 14px; max-width: calc(100vw - 232px); box-sizing: border-box; padding: 5px 9px; background: rgba(6,9,16,.82); border: 1px solid #5fb7ff44; border-radius: 4px; font-size: 11px; line-height: 1.5; letter-spacing: .04em; }
-  .fl-read { position: absolute; left: 25px; top: 62px; font-size: 12px; letter-spacing: .08em; color: #ffd36b; text-shadow: 0 1px 3px #000; }
+  .fl-read { position: absolute; left: 25px; top: 18px; font-size: 12px; letter-spacing: .08em; color: #ffd36b; text-shadow: 0 1px 3px #000; }
   .fl-frame { position: absolute; inset: 5vmin; display: none; }
   .fl-frame i { position: absolute; width: 34px; height: 34px; border: 2px solid #fff; }
   .fl-frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; } .fl-frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
@@ -114,17 +130,21 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   .fl-lens button { flex: 1 1 0; min-width: 0; font: 700 10px ui-monospace, Menlo, monospace; padding: 4px 0; color: #cfe6ff; background: transparent; border: 1px solid #5fb7ff55; border-radius: 3px; cursor: pointer; }
   .fl-lens button:hover { border-color: #8fdcff; } .fl-lens button.on { color: #15121c; background: #ffd36b; border-color: #ffd36b; }
   html.photo-on .fl-frame { display: block; } html.photo-on .fl-modes { display: none !important; }
-  .fl-modes { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); display: none; gap: 4px; padding: 5px; max-width: calc(100vw - 32px); box-sizing: border-box; flex-wrap: wrap; justify-content: center;
-    background: rgba(6,9,16,.86); border: 1px solid #5fb7ff44; border-radius: 6px; pointer-events: auto; }
-  .fl-modes button { font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .06em; padding: 7px 10px; cursor: pointer; color: #cfe6ff; background: transparent; border: 1px solid transparent; border-radius: 4px; }
+  .fl-modes { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); display: none; gap: 3px; padding: 4px; max-width: calc(100vw - 32px); box-sizing: border-box; flex-wrap: wrap; justify-content: center;
+    background: rgba(6,9,16,.86); border: 1px solid #5fb7ff44; border-radius: 10px; pointer-events: auto; }
+  .fl-modes button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 66px; padding: 7px 0 6px; cursor: pointer; color: #cfe6ff; background: transparent;
+    border: 1px solid transparent; border-radius: 7px; font: 700 9px ui-monospace, Menlo, monospace; letter-spacing: .1em; }
+  .fl-modes button svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .fl-modes button:hover { border-color: #5fb7ff55; } .fl-modes button.on { color: #15121c; background: #ffd36b; } .fl-modes button[hidden] { display: none; }
-  .fl-modes button kbd { font: inherit; opacity: .55; margin-left: 7px; } .fl-modes button.on kbd { opacity: .7; }
-  .fl-modes i { width: 1px; margin: 3px 3px; background: #5fb7ff33; } .fl-modes i[hidden] { display: none; }
-  .fl-modes [data-m="take"] { color: #ffd36b; border-color: #ffd36b88; }`;
+  .fl-modes button:disabled { opacity: .3; cursor: default; border-color: transparent; }
+  .fl-modes kbd { position: absolute; top: 3px; right: 5px; font: 700 8px ui-monospace, Menlo, monospace; opacity: .5; }
+  .fl-modes i { width: 1px; margin: 6px 3px; background: #5fb7ff33; }
+  .fl-modes [data-m="yoke"]:not(.on) { color: #ffd36b; }
+  .fl-cam header span { display: flex; gap: 4px; }`;
   document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'fl';
-  root.innerHTML = `<div class="fl-frame"><i></i><i></i><i></i><i></i></div><div class="fl-flash"></div><div class="fl-legend"></div><div class="fl-read"></div>
-    <div class="fl-cam" role="group" aria-label="Camera settings"><header>CAMERA<button data-reset>RESET</button></header>
+  root.innerHTML = `<div class="fl-frame"><i></i><i></i><i></i><i></i></div><div class="fl-flash"></div><div class="fl-read"></div>
+    <div class="fl-cam" role="group" aria-label="Camera settings"><header>CAMERA<span><button data-reset>RESET</button><button data-close title="Put the camera down (F)">× CLOSE</button></span></header>
       <label>FOCAL MM<input type="range" data-lens min="0" max="1" step="0.001" aria-label="Focal length"><output></output></label>
       <div class="fl-lens" role="group" aria-label="Lenses">${[24, 50, 135, 400, 1200, 4000].map(m => `<button data-mm="${m}" title="${m} mm lens">${m}</button>`).join('')}</div>
       <label>EXPOSURE<input type="range" data-k="ev" min="-2" max="5" step="0.1"><output></output></label>
@@ -138,33 +158,35 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
       <label style="--ch:#ffd36b">PRESET<select data-p aria-label="Blend preset"></select></label><button data-t="del" title="Delete this preset" aria-label="Delete this preset" hidden>×</button><button data-t="save" title="Save this blend as a preset">SAVE</button>
       <span class="fl-name" hidden><input maxlength="18" placeholder="NAME" aria-label="Preset name"><button data-t="ok">OK</button></span></div>
     <div class="fl-filters" role="toolbar" aria-label="Camera filters">${FILTER_ORDER.map((i, n) => `${i === 6 ? '<i></i>' : ''}<button data-f="${i}"><span>${n + 1}</span>${FILTERS[i]}</button>`).join('')}</div>
-    <div class="fl-modes" role="toolbar" aria-label="Flight"><button data-m="take">BOTCH · TAKE THE YOKE<kbd>T</kbd></button>
-      <button data-m="fly">FLIGHT</button><button data-m="orbit">ORBIT<kbd>O</kbd></button><i></i>
-      <button data-m="out">OUTSIDE VIEW<kbd>V</kbd></button><button data-m="ar">AR<kbd>I</kbd></button><i></i><button data-m="off">LET GO<kbd>T</kbd></button></div>
+    <div class="fl-modes" role="toolbar" aria-label="Ship">${TOOLS.map(t => t === '|' ? '<i></i>' : `<button data-m="${t[0]}" title="${t[3]}">${ICON[t[0]]}<b>${t[1]}</b><kbd>${t[2]}</kbd></button>`).join('')}</div>
     <div class="fl-card"><button class="x" aria-label="Close" title="Close">×</button><img alt="Your latest photo"><div><span class="fl-rate"></span><a download>SAVE</a></div></div>`;
   document.body.appendChild(root);
   const $ = s => root.querySelector(s);
-  function legend() {
-    const show = S.pilot || S.photo || S.outside;
-    $('.fl-legend').style.display = $('.fl-read').style.display = show ? 'block' : 'none';
-    $('.fl-legend').textContent = S.photo ? LEGEND[S.pilot ? 'photo' : 'still'] : !S.pilot ? LEGEND.outside : `DRAG steer · ${LEGEND[S.mode]} · V ${S.outside ? 'cockpit' : 'chase camera'}`;
-    if (show) { const l = $('.fl-legend'); $('.fl-read').style.top = `${l.offsetTop + l.offsetHeight + 7}px`; }   // long legends wrap
+  function legend() {                                // no key list on screen: the toolbar shows what can be done, its corners the shortcuts
+    $('.fl-read').style.display = S.pilot || S.photo || S.outside ? 'block' : 'none';
     modes();
   }
-  function modes() {                                  // the flight bar: always there in flight (not in the camera), outside view included
+  function modes() {                                  // the toolbar: always there in flight (not in the camera), outside view included
     const bar = $('.fl-modes'); bar.style.display = S.on ? 'flex' : 'none';
+    const on = { yoke: S.pilot, orbit: S.pilot && S.mode === 'orbit', camera: S.photo, scan: scan.isOpen, out: S.outside, ar: ar.on };
     bar.querySelectorAll('button').forEach(b => {
       const m = b.dataset.m;
-      b.hidden = m === 'take' ? S.pilot : m === 'out' || m === 'ar' ? false : !S.pilot;
-      b.classList.toggle('on', m === 'out' ? S.outside : m === 'ar' ? ar.on : S.pilot && m === S.mode);
+      b.classList.toggle('on', !!on[m]);
+      if (m === 'yoke') b.querySelector('b').textContent = S.pilot ? 'LET GO' : 'YOKE';
+      if (m === 'orbit') b.disabled = !S.pilot;
     });
-    const sep = bar.querySelectorAll('i'); sep[0].hidden = !S.pilot; sep[1].hidden = !S.pilot;
+    scanLit = scan.isOpen;
   }
+  let scanLit = false;
   const walking = () => { walker.noWalk = S.on && (S.pilot || S.photo || S.outside); walker.dragHook = S.on && (S.pilot || S.outside) ? steer : null; };
   function choose(m) {
+    if (m === 'camera') { setPhoto(true); return; }   // setPhoto clicks itself
     audio.click();
     if (m === 'out') { setOutside(!S.outside); return; }
     if (m === 'ar') { ar.toggle(); modes(); return; }
+    if (m === 'scan') { scan.toggle(); modes(); return; }
+    if (m === 'orbit') { if (S.pilot) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); legend(); } return; }
+    if (m === 'yoke') m = S.pilot ? 'off' : 'fly';
     if (m === 'take') m = 'fly';
     if (m === 'off') { S.pilot = false; S.speed = 0; keys.clear(); ship.joystick.override = null; setOutside(false); walking(); legend(); return; }
     const first = !S.pilot;
@@ -174,6 +196,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     legend();
   }
   root.querySelectorAll('.fl-modes button').forEach(b => b.addEventListener('click', () => { b.blur(); choose(b.dataset.m); }));
+  $('.fl-cam [data-close]').addEventListener('click', e => { e.currentTarget.blur(); setPhoto(false); });
   const canTake = () => S.on && !S.pilot && !S.photo && !S.outside;
   ship.joystick.hit.userData.click = () => { if (canTake()) choose('fly'); };   // click the yoke: Botch flies
   ship.joystick.hit.userData.hint = () => canTake() ? 'BOTCH · TAKE THE YOKE' : null;
@@ -472,6 +495,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     vistas.applyPose();
     hullMat.uniforms.uL.value.copy(vistas.sunNow);
     scan.update(dt);
+    if (scan.isOpen !== scanLit) modes();
     arT += dt; ar.update(arT, S.photo || S.outside);
     const tt = scan.scanning ? 'SCANNING…' : `${scan.seen}/9 FOUND`;
     if (tt !== tileText) { tileText = tt; tile.set(tt); }
