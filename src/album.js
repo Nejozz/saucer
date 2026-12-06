@@ -129,6 +129,8 @@ export function makeAlbum(screen, scan) {
   };
 
   if (screen.hit) screen.hit.userData.click = () => open(cur);   // anywhere on the camera station
+  mesh.userData.hint = () => 'PHOTOS';
+  if (screen.hit) screen.hit.userData.hint = () => 'PHOTOS';
 
   draw();
   return {

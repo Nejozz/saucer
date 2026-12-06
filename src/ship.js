@@ -1140,6 +1140,7 @@ export function buildShip() {
     const st = canvasTex(512, 150, () => {});
     const scr = dynamic(noHatch(add(rface(CW - 0.04, SH - 0.02, 0.05), new THREE.MeshBasicMaterial({ map: st.tex }), 0, SY, 0.056, fg)));   // (dynamic: kept out of the merge, so clicks can find it)
     scr.userData.click = (uv) => { if (fab.state !== 'printing' && uv.y > 0.42) fab.print(NAMES[Math.min(2, Math.floor(uv.x * 3))]); };
+    scr.userData.hint = (uv) => fab.state !== 'printing' && uv.y > 0.42 ? 'PRINT · ' + NAMES[Math.min(2, Math.floor(uv.x * 3))] : null;
     clickables.push(scr);
     let lastKey = '';
     updaters.push(() => {

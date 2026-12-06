@@ -33,6 +33,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   let arT = 0;
   const tile = ship.screens.scanTile;                 // the SCANNER tile on André's touch strip: tap it to scan, like U
   tile.mesh.userData.click = (uv) => { if (uv.x > 2 / 3 && S.on && !S.photo) scan.toggle(); };
+  tile.mesh.userData.hint = (uv) => uv.x > 2 / 3 && S.on && !S.photo ? 'SCAN' : null;
   let tileText = '';
   const keys = new Set();
   const FLY = new Set(['ShiftLeft', 'ShiftRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'KeyQ', 'KeyE', 'KeyZ', 'KeyX', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
@@ -173,7 +174,9 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     legend();
   }
   root.querySelectorAll('.fl-modes button').forEach(b => b.addEventListener('click', () => { b.blur(); choose(b.dataset.m); }));
-  ship.joystick.hit.userData.click = () => { if (S.on && !S.pilot && !S.photo && !S.outside) choose('fly'); };   // click the yoke: Botch flies
+  const canTake = () => S.on && !S.pilot && !S.photo && !S.outside;
+  ship.joystick.hit.userData.click = () => { if (canTake()) choose('fly'); };   // click the yoke: Botch flies
+  ship.joystick.hit.userData.hint = () => canTake() ? 'BOTCH · TAKE THE YOKE' : null;
   // camera settings: they start from the untouched image every time the camera opens, and leave the game's own grade as it was
   const CAM0 = { ev: 0, contrast: 1, sat: 1, focus: .55, ap: 0 };
   const cam = { ...CAM0 };

@@ -16,7 +16,7 @@ const NAMES = { andre: 'ANDRÉ', botch: 'BOTCH', hubert: 'HUBERT', record: 'THE 
 const PROBE_FROM = new THREE.Vector3(-22, 5, -48);   // where Voyager comes from: in view through the front window
 const MOOD_CSS = { neutral: '#5fb7ff', disapproval: '#ffb347', delighted: '#ff6ad5', alarm: '#ff2a1a' };
 
-export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, post }) {
+export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, hover, post }) {
   const audio = makeAudio();
   const ui = buildUI();
   const hub = ship.hubert;
@@ -56,13 +56,22 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
   const dom = renderer.domElement;
   const ndc = new THREE.Vector2();
   let down = null;
+  const spotHit = () => {
+    const hits = ray.intersectObjects(spots.children.filter(m => S.clickables[m.userData.spot].active));
+    return hits.length ? hits[0].object.userData.spot : null;
+  };
   const pick = (e) => {
     const r = dom.getBoundingClientRect();
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, camera);
-    const hits = ray.intersectObjects(spots.children.filter(m => S.clickables[m.userData.spot].active));
-    return hits.length ? hits[0].object.userData.spot : null;
+    return spotHit();
   };
+  // a story spot under the mouse: hand cursor only (its ring and label are already on screen)
+  hover?.add(r => {
+    if (!S.on || S.paused || flight.photo) return null;
+    ray.ray.copy(r.ray);
+    return spotHit() ? { label: null } : null;
+  }, true);
   dom.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; audio.unlock(); });
   dom.addEventListener('pointerup', e => {
     if (!S.on || S.paused || !down) { down = null; return; }
@@ -71,10 +80,6 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     if (flight.photo) return;                     // clicks don't skip lines behind the camera
     const name = pick(e);
     if (name) onClick(name); else S.skip = true;
-  });
-  dom.addEventListener('pointermove', e => {
-    if (!S.on || S.paused || down) return;
-    dom.style.cursor = pick(e) ? 'pointer' : 'grab';
   });
   addEventListener('keydown', e => {
     if (!S.on || test.paused) return;
@@ -1187,10 +1192,7 @@ function buildUI() {
     border: 3px solid #ff2a1a; padding: 4px 18px; font: 900 30px/1.1 ui-monospace, Menlo, monospace; letter-spacing: .12em; box-shadow: 0 0 24px #ff2a1a88; }
   .act-impact span { color: #fff; }
   .act-spot { position: absolute; left: 0; top: 0; display: none; }
-  .act-spot i { position: absolute; left: -11px; top: -11px; width: 18px; height: 18px; border: 3px solid #ffd36b; border-radius: 50%;
-    box-shadow: 0 0 0 3px rgba(0,0,0,.45); animation: pulse 1.4s infinite; }
-  .act-spot span { position: absolute; left: 14px; top: -10px; white-space: nowrap; background: rgba(8,8,18,.8); color: #ffd36b; padding: 1px 7px;
-    font: 700 11px ui-monospace, Menlo, monospace; letter-spacing: .08em; border-radius: 2px; }
+  .act-spot i { animation: pulse 1.4s infinite; }   /* ring + label look: hover.js (shared with every device) */
   .act-spot.seen i { border-color: #8b93a3; animation: none; } .act-spot.seen span { color: #8b93a3; }
   @keyframes pulse { 50% { transform: scale(1.35); } }
   .act-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }

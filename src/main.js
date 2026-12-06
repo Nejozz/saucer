@@ -15,6 +15,7 @@ import { InkShader, makeNormalMaterial } from './ink.js';
 import { buildShip } from './ship.js';
 import { buildSpace } from './space.js';
 import { Walker } from './controls.js';
+import { makeHover } from './hover.js';
 import { makeCrew } from './characters.js';
 import { test } from './testmode.js';
 import { makeAct1 } from './act1.js';
@@ -185,7 +186,14 @@ walker.obstacles = ship.obstacles;
     const hit = ray.intersectObjects(ship.clickables, false)[0];
     if (hit && hit.distance < 4 && hit.object.userData.click) hit.object.userData.click(hit.uv);
   });
-}   // walk round the console island
+}
+// hand cursor + ring + label over anything you can touch (devices give userData.hint(uv) -> label, or null when idle)
+const hover = makeHover(renderer.domElement, camera);
+hover.add(ray => {
+  const hit = ray.intersectObjects(ship.clickables, false)[0];
+  const label = hit && hit.distance < 4 && hit.object.userData.hint?.(hit.uv);
+  return label ? { label, point: hit.point } : null;
+});   // walk round the console island
 const VIEWS = {
   pilot: [new THREE.Vector3(0, 2.05, 1.7), new THREE.Vector3(0, 1.35, -3.4)],
   front: [new THREE.Vector3(0, 2.0, -2.45), new THREE.Vector3(0, 1.3, -0.7)],
@@ -470,7 +478,7 @@ const cinemaReady = makeCinema({ camera, ship, space, test })
   .then(c => { cinema = c; SAUCER.cinema = c; })
   .catch(e => console.warn('Cinematics unavailable:', e));
 // Act 1: dialogue, free-look clicks, the HOP, the countdown and the barrel roll (act1.js)
-const act1 = makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, post: { grade, bokeh } });
+const act1 = makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, hover, post: { grade, bokeh } });
 const SAUCER = (window.SAUCER = { THREE, scene, camera, walker, VIEWS, ship, crew, ink, test, act1, vistas, ready: false });
 // &act=andre-talk,botch-jazz,... triggers expressions at the start (for checking them in paused frames)
 const ACTS = {
@@ -504,6 +512,7 @@ if (test.paused) {
     if (cinema) cinema.apply();
     step(act1.paused ? 0 : dt);
     act1.applyCamera();
+    hover.update();
     draw();
     act1.afterDraw();                     // a photo has to be read straight after the frame is drawn
   });
