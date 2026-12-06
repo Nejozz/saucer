@@ -47,6 +47,12 @@ P plays it. Test a moment with `&seq=1.8`.
   is skinned single-mesh characters (one draw call each) once they move to authored models.
 - Anything that moves must be flagged `dynamic` (or it gets merged); anything that should cast a shadow, `caster`.
 
+## Version control (git, since 2026-12-06)
+- The folder is a git repo (branch `main`). `backups/`, zips and `Claude outputs/` are ignored; no more manual
+  backup copies: commit before a risky pass, and go back with git instead.
+- Several sessions share this folder: commit only the files you changed, never reset, stash or switch branches here.
+  Big parallel work goes in its own worktree.
+
 ## Checking changes
 - Test mode: `?paused&t=6&view=front` (also `&look=comic`, `&off=hatch,lines,ink,crew,space,ao,bloom,shadows`,
   `&act=andre-talk,botch-jazz,hubert-alarm`, `&cam=x,y,z,lx,ly,lz`). Same URL = same frame.
