@@ -1030,6 +1030,7 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     audio.hold(true);
     ui.counters(false); ui.bar(!test.paused, true, true);
     setNeptune(4, 1, 'fly');
+    flight.setOutside(true);                      // EXPLORE starts outside, flying
     flight.takeControls();
   }
   function start(which = 'all') {

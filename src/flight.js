@@ -192,7 +192,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     const first = !S.pilot;
     S.pilot = true; S.assist = null; walking();
     setMode(m);
-    if (first) { setOutside(true); if (m === 'fly') S.turnTo = 'horizon'; api.onPilot?.(); }
+    if (first) { if (m === 'fly' && S.outside) S.turnTo = 'horizon'; api.onPilot?.(); }   // the view stays as it was (Nejat, 2026-12-06): OUTSIDE / V for the chase camera
     legend();
   }
   root.querySelectorAll('.fl-modes button').forEach(b => b.addEventListener('click', () => { b.blur(); choose(b.dataset.m); }));
