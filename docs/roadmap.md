@@ -10,24 +10,65 @@ Nejat, 6 Aralık 2026. Sırayla gidilecek. Henüz hiçbiri başlamadı.
 
 **Önce:** Oyuncunun bugün yapabildiği her şeyi tek listede topla. Sonra bunları birkaç basit "mod"a oturt.
 
-Bugünkü özellikler ve tuşlar (envanter, ilk taslak):
+Bugünkü özellikler ve kontroller (tam döküm, koddan, 6 Aralık 2026):
 
-- **Kabinde yürümek:** sürükleyerek bakmak, WASD ve oklarla yürümek, C ile pilot koltuğu. Tıklanabilir nesneler var: yemek kapsülü, fabrikatör, Hubert, tarayıcı karosu ve André'nin kamera istasyonu.
-- **Hikâye:** Boşluk ile repliği atlamak, Esc ile duraklatmak, B ile önceki sahne, N ile sonraki, R ile baştan, M ile ses. Altta sahne çubuğu var, başlangıç menüsünde de sahne listesi.
-- **Uçuş:** Dümeni almak için T, Botch'a ya da dümene tıklamak da olur. Bunların dışında:
-  - W/S itki, A/D dönüş, oklar burun yönü, Q/E yuvarlanma, Shift hızlanma
-  - O yörünge, Z/X ve tekerlek ile mesafe
-  - V dış görünüm, Y gezegene dönmek
-  - I ile AR, U ile tarama
-- **Fotoğraf:** F ile kamera açılıyor, Boşluk ile çekim yapılıyor. Ayrıca:
-  - tekerlek ile odak uzaklığı
-  - Tab ile sonraki uyduya kilitlenme
-  - H ile kokpiti göstermek
-  - 1-7 ile filtreler
-  - kamera ayarları paneli
-  - BLEND ön ayarları
-- **Galeri ve tarama kaydı:** André'nin istasyonu.
-- **Geliştirici araçları (oyuncu görmüyor):** G ayarlar, L görünüm, K stil, P sinematik.
+**A. Başlangıç menüsü**
+- STORY (tüm macera), EXPLORE (hikâyesiz serbest uçuş, sessiz), JUST LOOK AROUND (sadece kabinde gezinmek)
+- CHOOSE A SCENE açılır listesi
+- Altında sürekli duran tuş satırı + HYG yıldız verisi künyesi
+
+**B. Kabinde dolaşmak (her modda)**
+- Fare sürükle: etrafa bak · WASD / oklar: yürü · C: pilot koltuğuna ışınlan
+- Arka kapı yaklaşınca kendiliğinden açılır
+- Tıklanabilir cihazlar (her zaman): fabrikatör ekranı (3 eşya bastırır), André'nin kamera istasyonu (galeriyi açar), André'nin dokunmatik şeridindeki SCANNER karosu (tarar)
+- Hikâyede yanan noktalar (sadece sahne izin verince): Yemek kapsülü, Araştırma panosu, Pencere, Hubert, Dümen, HOP düğmesi, "Botch · Pilot". Tıklama kuyruğa girer, şaka bitince oynar.
+
+**C. Hikâye oynarken**
+- Tıkla veya Boşluk: sonraki replik · Esc: duraklat · B / N: önceki / sonraki sahne · R: sahneyi baştan · M: ses aç/kapa
+- Alt çubuk: MENU, ◀◀, ❚❚, ▶▶, ↺, sahne seçici
+- Ekranda: konuşma balonu / altyazı, sayaçlar (INCIDENTS, SIGHS, REPAIR %), IMPACT geri sayımı, hedef yazısı, istem yazısı ("dümeni çek" gibi), sahne atlama kartı, bölüm başlığı, gezegen notu kartı (THE VIZIER)
+- Özel anlar: geri sayımda Boşluk = dümeni çek; HOP düğmesine basmak
+
+**D. Uçuş (Botch dümendeyken)**
+- Dümeni almak: Botch'a ya da dümene tıkla, T, ya da TAKE THE YOKE butonu
+- Uçuş çubuğu: FLIGHT / ORBIT, OUTSIDE VIEW, AR, LET GO
+- Serbest uçuş: W/S itki, Shift hız, A/D dönüş, ↑↓ burun, Q/E yuvarlanma, Y gezegene dön, fare sürükle = gemiyi çevir
+- Yörünge (O): WASD gezegenin çevresinde dolaş, Z/X veya tekerlek mesafe, oklar burnu çevir, Q/E eğ, Y gezegene / ufka dön
+- V: dış görünüm ↔ kokpit · I: AR etiketleri · U: tara · T: dümeni bırak
+- Hubert'in otomatik pilotu: kimse dokunmazsa 35-40 sn sonra gemiyi kendisi götürür
+- Ekranda: sol üstte uzun tuş satırı (legend), altında okumalar (mesafe vb.), pencerelerde AR çerçeveleri ve oklar, cam üstü göstergeler
+
+**E. Tarayıcı**
+- U veya SCANNER karosu: önündeki uyduyu, yoksa gezegeni tarar
+- Panel: atmosfer, bileşim, ölçümler, Hubert'in tuhaf gerçeği, Botch'un yanlış teorisi; ‹ › ile bulunanlar arasında gezinme, × kapat
+- n/9 FOUND sayacı (Nejat'ın kafasını karıştırdı, yeni tasarım bekleniyor)
+
+**F. Fotoğraf modu (F)**
+- Boşluk: çek · tekerlek veya Z/X: odak uzaklığı · Tab: sonraki uyduya kilitlen · H: kokpiti göster/gizle · F: çık
+- Pilotken kamerada da WASD hareket, Q/E eğme
+- 1-7 filtreler: ENHANCED, TRUE COLOUR, METHANE, INFRARED, THERMAL, ULTRAVIOLET, BLEND
+- BLEND paneli: kanal başına filtre, STRETCH, DRIFT, PRESET listesi, SAVE (isim kutusu), × sil
+- Kamera ayarları paneli: FOCAL MM kaydırıcı + 6 lens butonu, EXPOSURE, CONTRAST, COLOUR, FOCUS, APERTURE, RESET
+- Çekimden sonra fotoğraf kartı + SAVE linki (André imzalı)
+
+**G. Galeri**
+- Kamera istasyonuna ya da uçuştaki fotoğraf kartına tıkla
+- Büyük fotoğraf, ‹ › ve ok tuşları, küçük resimler, SAVE, × veya Esc
+- Tarama kaydı: bulunan gök cisimleri (gerçek ad + Botch'un adı)
+
+**H. EXPLORE modu**
+- Doğrudan dümende, dış görünümde başlar; hikâye, sayaç ve ses yok; Esc veya MENU ile çıkış
+
+**I. Geliştirici araçları (oyuncu görmez)**
+- G ayarlar paneli, L görünüm, K stil, P sinematik, `?studio`
+
+**Göze batan sorunlar**
+- Sol üstteki uçuş tuş satırı 10-12 madde; menüde ve ekranın tepesinde de ayrı tuş satırları var.
+- Aynı harf moda göre başka iş yapıyor: Z/X (yörüngede mesafe, kamerada lens), Boşluk (replik, dümen, deklanşör), Q/E (yuvarlanma, eğme), oklar (burun, galeride fotoğraf).
+- Aynı iş için birden çok yol: T / Botch'a tıkla / dümene tıkla / buton; U / SCANNER karosu.
+- Yörünge ile serbest uçuşta WASD tamamen farklı davranıyor.
+- C tuşu (koltuğa ışınlan) hiçbir yerde anlatılmıyor.
+- Hikâyedeki tıklanabilir noktalar ile her zaman tıklanabilir cihazlar farklı görünüyor (biri işaretli, diğeri değil).
 
 Hedef (tartışılacak, karar değil):
 
