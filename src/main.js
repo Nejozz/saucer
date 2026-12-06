@@ -16,6 +16,7 @@ import { buildShip } from './ship.js';
 import { buildSpace } from './space.js';
 import { Walker } from './controls.js';
 import { makeHover } from './hover.js';
+import { makeHints } from './hints.js';
 import { makeCrew } from './characters.js';
 import { test } from './testmode.js';
 import { makeAct1 } from './act1.js';
@@ -189,6 +190,12 @@ walker.obstacles = ship.obstacles;
 }
 // hand cursor + ring + label over anything you can touch (devices give userData.hint(uv) -> label, or null when idle)
 const hover = makeHover(renderer.domElement, camera);
+// first-use hints (none in paused test frames, so those stay pixel-identical)
+const hints = test.paused ? { show() {}, dismiss() {}, reset() {} } : makeHints(renderer.domElement);
+document.addEventListener('click', e => {             // into the cabin from the menu: how to look and walk
+  if (e.target.closest?.('[data-go="all"], [data-go="free"]')) setTimeout(() => hints.show('walk', [
+    { keys: 'DRAG', label: 'look around', on: ['drag'] }, { keys: 'W A S D', label: 'walk', on: ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] }]), 2500);
+});
 hover.add(ray => {
   const hit = ray.intersectObjects(ship.clickables, false)[0];
   const label = hit && hit.distance < 4 && hit.object.userData.hint?.(hit.uv);
@@ -429,8 +436,7 @@ gui.close();
 // players get the look saved as default; the style tools stay with the developer
 if (!test.dev) {
   gui.hide();
-  document.getElementById('hint').innerHTML = document.getElementById('hint').innerHTML
-    .replace(/ · <b>L<\/b>[^·]*·/, ' ·').replace(/ · <b>G<\/b>.*$/, '');
+  document.getElementById('hint').style.display = 'none';   // players learn the controls from first-use hints (hints.js)
 }
 if (test.paused) { gui.hide(); document.getElementById('hint').style.display = 'none'; }
 else {
@@ -478,8 +484,8 @@ const cinemaReady = makeCinema({ camera, ship, space, test })
   .then(c => { cinema = c; SAUCER.cinema = c; })
   .catch(e => console.warn('Cinematics unavailable:', e));
 // Act 1: dialogue, free-look clicks, the HOP, the countdown and the barrel roll (act1.js)
-const act1 = makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, hover, post: { grade, bokeh } });
-const SAUCER = (window.SAUCER = { THREE, scene, camera, walker, VIEWS, ship, crew, ink, test, act1, vistas, ready: false });
+const act1 = makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, hover, hints, post: { grade, bokeh } });
+const SAUCER = (window.SAUCER = { THREE, scene, camera, walker, VIEWS, ship, crew, ink, test, act1, vistas, hints, ready: false });
 // &act=andre-talk,botch-jazz,... triggers expressions at the start (for checking them in paused frames)
 const ACTS = {
   'andre-blink': () => { crew.andre.state.holdClosed = true; }, 'andre-talk': () => crew.andre.say(99), 'andre-shocked': () => crew.andre.shocked(99), 'andre-annoyed': () => crew.andre.annoyed(99),

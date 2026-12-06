@@ -35,7 +35,16 @@ const LEGEND = {
   outside: 'CHASE CAMERA · wheel distance · U scan · F camera + filters · V cockpit · I AR · T take the yoke'
 };
 
-export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio, test, post, space }) {
+// what each first-use hint says (hints.js); `on` = what counts as having used it
+const ARROWS = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+const HINTS = {
+  fly: [{ keys: 'W / S', label: 'thrust', on: ['KeyW', 'KeyS'] }, { keys: 'DRAG', label: 'steer', on: ['drag', 'KeyA', 'KeyD', ...ARROWS] }, { keys: 'SHIFT', label: 'boost', on: ['ShiftLeft', 'ShiftRight'] }],
+  orbit: [{ keys: 'W A S D', label: 'circle the planet', on: ['KeyW', 'KeyA', 'KeyS', 'KeyD'] }, { keys: 'WHEEL', label: 'closer / farther', on: ['wheel', 'KeyZ', 'KeyX'] }],
+  camera: [{ keys: 'SPACE', label: 'shoot', on: ['Space'] }, { keys: 'WHEEL', label: 'lens', on: ['wheel', 'KeyZ', 'KeyX'] }, { keys: '1 – 7', label: 'filters', on: ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6', 'Digit7'] }],
+  outside: [{ keys: 'WHEEL', label: 'camera distance', on: ['wheel'] }]
+};
+
+export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio, test, post, space, hints = { show() {}, dismiss() {} } }) {
   const S = {
     aimP: 0, aimY: 0, faceK: 0, faceT: 0, turnTo: false, on: false, outside: false, outDist: 3.5, hK: 0, ease: 0, pilot: false, mode: 'fly', speed: 0, photo: false, cabin: false, fov: null, touched: false,
     az: 0, el: 0, dist: 3, roll: 0, assist: null, shots: [], pending: false,
@@ -69,7 +78,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     if (e.code === 'KeyI' && !S.photo) { ar.toggle(); audio.click(); modes(); }
     if (e.code === 'KeyT' && !S.photo) choose(S.pilot ? 'off' : 'fly');
     if (S.pilot && e.code === 'KeyY') facePlanet();
-    if (S.pilot && e.code === 'KeyO' && !S.photo) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); legend(); }
+    if (S.pilot && e.code === 'KeyO' && !S.photo) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); hints.show(S.mode, HINTS[S.mode]); legend(); }
     if (e.code === 'KeyF') setPhoto(!S.photo);
     if (e.code === 'KeyH' && S.photo && !S.outside) { S.cabin = !S.cabin; syncCabin(); }
   });
@@ -185,13 +194,14 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     if (m === 'out') { setOutside(!S.outside); return; }
     if (m === 'ar') { ar.toggle(); modes(); return; }
     if (m === 'scan') { scan.toggle(); modes(); return; }
-    if (m === 'orbit') { if (S.pilot) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); legend(); } return; }
+    if (m === 'orbit') { if (S.pilot) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); hints.show(S.mode, HINTS[S.mode]); legend(); } return; }
     if (m === 'yoke') m = S.pilot ? 'off' : 'fly';
     if (m === 'take') m = 'fly';
-    if (m === 'off') { S.pilot = false; S.speed = 0; keys.clear(); ship.joystick.override = null; setOutside(false); walking(); legend(); return; }
+    if (m === 'off') { S.pilot = false; S.speed = 0; keys.clear(); ship.joystick.override = null; setOutside(false); walking(); legend(); hints.dismiss('fly'); hints.dismiss('orbit'); return; }
     const first = !S.pilot;
     S.pilot = true; S.assist = null; walking();
     setMode(m);
+    hints.show(m, HINTS[m]);
     if (first) { if (m === 'fly' && S.outside) S.turnTo = 'horizon'; api.onPilot?.(); }   // the view stays as it was (Nejat, 2026-12-06): OUTSIDE / V for the chase camera
     legend();
   }
@@ -310,6 +320,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     vistas.setLens(v ? 72 / OUT_FOV : 1);
     if (S.photo) setFocal(fovToMm(v ? OUT_FOV : 72), true);
     S.outside = v; S.cabin = false; syncCabin(); walking(); legend();
+    if (v && !S.photo && S.on && S.pilot) hints.show('outside', HINTS.outside);   // (EXPLORE opens outside before Botch flies: the flight hint comes first)
   }
   // dragging turns the ship; the camera never moves relative to it
   function steer(dx, dy) {
@@ -333,6 +344,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     camOpen(v);
     syncCabin(); walking();
     if (v) scan.hide();
+    if (v) hints.show('camera', HINTS.camera); else hints.dismiss('camera');
     legend();
   }
   // the lens, as a focal length on a full-frame camera (vertical): 16 mm wide, 8000 mm a telescope (the small moons need it)

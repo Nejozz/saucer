@@ -16,11 +16,11 @@ const NAMES = { andre: 'ANDRÉ', botch: 'BOTCH', hubert: 'HUBERT', record: 'THE 
 const PROBE_FROM = new THREE.Vector3(-22, 5, -48);   // where Voyager comes from: in view through the front window
 const MOOD_CSS = { neutral: '#5fb7ff', disapproval: '#ffb347', delighted: '#ff6ad5', alarm: '#ff2a1a' };
 
-export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, hover, post }) {
+export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, hover, hints, post }) {
   const audio = makeAudio();
   const ui = buildUI();
   const hub = ship.hubert;
-  const flight = makeFlight({ vistas, walker, camera, ship, crew, renderer, audio, test, post, space });
+  const flight = makeFlight({ vistas, walker, camera, ship, crew, renderer, audio, test, post, space, hints });
 
   // ---------- state ----------
   const S = {
