@@ -1,8 +1,18 @@
 # Saucer
 
-Story-first 3D game about André and Botch. Three.js (ES modules via import map), custom ink shader.
+A story-first 3D game about André, Botch and Hubert, one light-day from a small yellow star.
 
-## Run it
+## ▶ [Play it in your browser](https://nejozz.github.io/saucer/)
+
+**https://nejozz.github.io/saucer/** — nothing to install. Click the link, then STORY or EXPLORE.
+Works best in desktop Chrome, Edge or Firefox with a mouse and keyboard.
+
+---
+
+## For developers
+Three.js (ES modules via import map), custom ink shader.
+
+### Run it locally
 ES modules need a local web server (opening index.html directly won't work):
 
     cd ~/Saucer
@@ -10,8 +20,8 @@ ES modules need a local web server (opening index.html directly won't work):
 
 Then open http://localhost:8000. With this server, **Save as default** in the settings panel writes `assets/look-defaults.json`, so every browser opens with that look.
 
-## Files
-- `index.html`: page and import map (Three.js 0.170 and lil-gui from jsDelivr)
+### Files
+- `index.html`: page and import map (Three.js 0.186 and lil-gui from jsDelivr)
 - `src/main.js`: renderer, lights, ink pipeline, tuning panel, game loop
 - `src/ink.js`: the ink shader (edge lines from normals and depth, hatching in shadows)
 - `src/ship.js`: the saucer cabin (toon materials, console, seats, Hubert, props)
@@ -21,13 +31,13 @@ Then open http://localhost:8000. With this server, **Save as default** in the se
 - `src/testmode.js`: URL options for testing (paused frames, switches, seeded randomness)
 - `tools/shot.py`, `tools/diff.py`: capture paused frames and compare them pixel by pixel
 
-## Controls
+### Controls
 Drag to look · WASD / arrows to walk (Shift = faster) · C = pilot view · L = comic / real look · G = settings panel
 
 In the settings panel, **Save → Save this look** keeps your settings for the current look in this browser.
 **Copy settings** copies them as text, so they can be made the defaults in the code.
 
-## Test mode (for checking changes)
+### Test mode (for checking changes)
 Add options to the URL:
 
 - `?paused&t=12`: freeze at 12 seconds. The same URL draws the same frame on every load.
