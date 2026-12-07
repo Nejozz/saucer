@@ -149,10 +149,15 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   .fl-modes kbd { position: absolute; top: 3px; right: 5px; font: 700 8px ui-monospace, Menlo, monospace; opacity: .5; }
   .fl-modes i { width: 1px; margin: 6px 3px; background: #5fb7ff33; }
   .fl-modes [data-m="yoke"]:not(.on) { color: #ffd36b; }
-  .fl-cam header span { display: flex; gap: 4px; }`;
+  .fl-cam header span { display: flex; gap: 4px; }
+  .fl-exit { position: absolute; left: 16px; bottom: 16px; display: none; align-items: center; gap: 8px; padding: 9px 14px; cursor: pointer; pointer-events: auto;
+    font: 700 12px ui-monospace, Menlo, monospace; letter-spacing: .1em; color: #15121c; background: #ffd36b; border: 0; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.5); }
+  .fl-exit:hover { background: #ffe39a; } .fl-exit kbd { font: inherit; font-size: 9px; padding: 1px 5px; border: 1px solid #15121c66; border-radius: 3px; opacity: .7; }
+  html.photo-on .fl-exit { display: flex; }`;
   document.head.appendChild(st);
   const root = document.createElement('div'); root.className = 'fl';
   root.innerHTML = `<div class="fl-frame"><i></i><i></i><i></i><i></i></div><div class="fl-flash"></div><div class="fl-read"></div>
+    <button class="fl-exit" title="Put the camera down (F)">← EXIT CAMERA <kbd>F</kbd></button>
     <div class="fl-cam" role="group" aria-label="Camera settings"><header>CAMERA<span><button data-reset>RESET</button><button data-close title="Put the camera down (F)">× CLOSE</button></span></header>
       <label>FOCAL MM<input type="range" data-lens min="0" max="1" step="0.001" aria-label="Focal length"><output></output></label>
       <div class="fl-lens" role="group" aria-label="Lenses">${[24, 50, 135, 400, 1200, 4000].map(m => `<button data-mm="${m}" title="${m} mm lens">${m}</button>`).join('')}</div>
@@ -207,6 +212,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   }
   root.querySelectorAll('.fl-modes button').forEach(b => b.addEventListener('click', () => { b.blur(); choose(b.dataset.m); }));
   $('.fl-cam [data-close]').addEventListener('click', e => { e.currentTarget.blur(); setPhoto(false); });
+  $('.fl-exit').addEventListener('click', e => { e.currentTarget.blur(); setPhoto(false); });
   const canTake = () => S.on && !S.pilot && !S.photo && !S.outside;
   ship.joystick.hit.userData.click = () => { if (canTake()) choose('fly'); };   // click the yoke: Botch flies
   ship.joystick.hit.userData.hint = () => canTake() ? 'BOTCH · TAKE THE YOKE' : null;
