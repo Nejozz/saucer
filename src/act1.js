@@ -1030,8 +1030,7 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     audio.hold(true);
     ui.counters(false); ui.bar(!test.paused, true, true);
     setNeptune(4, 1, 'fly');
-    flight.setOutside(true);                      // EXPLORE starts outside, flying
-    flight.takeControls();
+    flight.takeControls();                        // EXPLORE starts inside, Botch already flying (Nejat, 2026-12-07); V for the outside view
   }
   function start(which = 'all') {
     if (which === 'fly') return startFly();
@@ -1244,7 +1243,6 @@ function buildUI() {
     <div class="act-card act-skipcard"><h2></h2><p></p><button></button></div>
     <div class="act-menu"><h1>SAUCER</h1><p>André, Botch and Hubert, one light-day from a small yellow star.</p>
       <div class="act-modes"><button data-go="all"><b>STORY</b><small>The whole adventure</small></button><button data-go="fly"><b>EXPLORE</b><small>Fly the Solar System. No story, no sound</small></button></div>
-      <div><button data-go="free" class="alt">JUST LOOK AROUND</button></div>
       <select class="act-pick" aria-label="Choose a scene"><option value="">CHOOSE A SCENE…</option></select>
       <p style="font-size:12px;margin-top:14px">Click or Space: next line · Esc: pause · B / N: previous / next scene · R: restart · M: mute</p>
       <p style="font-size:11px;margin:2px 0 0;opacity:.6">Star data: <a href="https://codeberg.org/astronexus/hyg" target="_blank" rel="noopener" style="color:inherit">HYG Database</a> by David Nash, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a></p></div>
@@ -1268,7 +1266,6 @@ function buildUI() {
   let startCb = null, controlCb = null, bubbleWho = null;
   const showBar = (on, free, fly) => { barEl.style.display = on ? 'flex' : 'none'; barEl.classList.toggle('free', !!free); barEl.classList.toggle('fly', !!fly); };
   root.querySelectorAll('.act-menu button').forEach(b => b.addEventListener('click', () => {
-    if (b.dataset.go === 'free') { $('.act-menu').style.display = 'none'; showBar(true, true); return; }
     startCb && startCb(b.dataset.go);
   }));
   // focus leaves the controls after use, so Space and the shortcut keys keep driving the scene

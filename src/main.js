@@ -193,7 +193,7 @@ const hover = makeHover(renderer.domElement, camera);
 // first-use hints (none in paused test frames, so those stay pixel-identical)
 const hints = test.paused ? { show() {}, dismiss() {}, reset() {} } : makeHints(renderer.domElement);
 document.addEventListener('click', e => {             // into the cabin from the menu: how to look and walk
-  if (e.target.closest?.('[data-go="all"], [data-go="free"]')) setTimeout(() => hints.show('walk', [
+  if (e.target.closest?.('[data-go="all"]')) setTimeout(() => hints.show('walk', [
     { keys: 'DRAG', label: 'look around', on: ['drag'] }, { keys: 'W A S D', label: 'walk', on: ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'] }]), 2500);
 });
 hover.add(ray => {
