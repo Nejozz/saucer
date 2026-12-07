@@ -1230,9 +1230,8 @@ function buildUI(locked) {
   .act-ui .act-bar button:hover { background: #5fb7ff22; border-color: #5fb7ff55; }
   .act-ui .act-bar button.on { color: #ffd36b; border-color: #ffd36b77; }
   .act-bar.fly { left: 16px; top: auto; bottom: 14px; transform: none; } .act-bar.fly .act-sel { display: none; }
-  .act-bar select, .act-pick { font: 12px ui-monospace, Menlo, monospace; background: #0d1420; color: #cfe6ff; border: 1px solid #5fb7ff44; border-radius: 4px; padding: 6px; cursor: pointer; }
+  .act-bar select { font: 12px ui-monospace, Menlo, monospace; background: #0d1420; color: #cfe6ff; border: 1px solid #5fb7ff44; border-radius: 4px; padding: 6px; cursor: pointer; }
   .act-bar select { flex: 0 1 230px; min-width: 0; }
-  .act-pick { margin-top: 10px; padding: 8px 10px; max-width: calc(100vw - 32px); }
   .act-paused { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); display: none; padding: 8px 20px; color: #cfe6ff; background: rgba(6,9,16,.72);
     border: 1px solid #5fb7ff55; border-radius: 4px; font: 700 15px ui-monospace, Menlo, monospace; letter-spacing: .3em; }
   `;
@@ -1246,7 +1245,6 @@ function buildUI(locked) {
     <div class="act-card act-skipcard"><h2></h2><p></p><button></button></div>
     <div class="act-menu"><h1>SAUCER</h1><p>André, Botch and Hubert, one light-day from a small yellow star.</p>
       <div class="act-modes"><button data-go="all"${locked ? ' disabled class="soon"' : ''}><b>STORY</b><small>${locked ? 'Coming soon' : 'The whole adventure'}</small></button><button data-go="fly"><b>EXPLORE</b><small>Fly the Solar System. No story, no sound</small></button></div>
-      <select class="act-pick" aria-label="Choose a scene"${locked ? ' hidden' : ''}><option value="">CHOOSE A SCENE…</option></select>
       <p style="font-size:12px;margin-top:14px"${locked ? ' hidden' : ''}>Click or Space: next line · Esc: pause · B / N: previous / next scene · R: restart · M: mute</p>
       <p style="font-size:11px;margin:2px 0 0;opacity:.6">Star data: <a href="https://codeberg.org/astronexus/hyg" target="_blank" rel="noopener" style="color:inherit">HYG Database</a> by David Nash, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a></p></div>
     <div class="act-title"><h1>SAUCER</h1></div>
@@ -1265,7 +1263,7 @@ function buildUI(locked) {
   document.body.appendChild(root);
   const $ = s => root.querySelector(s);
   const bubble = $('.act-bubble'), flashEl = $('.act-flash');
-  const barEl = $('.act-bar'), selEl = $('.act-sel'), pickEl = $('.act-pick'), pauseBtn = $('[data-c="pause"]');
+  const barEl = $('.act-bar'), selEl = $('.act-sel'), pauseBtn = $('[data-c="pause"]');
   let startCb = null, controlCb = null, bubbleWho = null;
   const showBar = (on, free, fly) => { barEl.style.display = on ? 'flex' : 'none'; barEl.classList.toggle('free', !!free); barEl.classList.toggle('fly', !!fly); };
   root.querySelectorAll('.act-menu button').forEach(b => b.addEventListener('click', () => {
@@ -1277,18 +1275,13 @@ function buildUI(locked) {
     b.blur(); controlCb && controlCb(b.dataset.c);
   });
   selEl.addEventListener('change', () => { selEl.blur(); controlCb && controlCb('pick', +selEl.value); });
-  pickEl.addEventListener('change', () => {
-    if (pickEl.value === '') return;
-    const i = +pickEl.value; pickEl.value = ''; pickEl.blur();
-    controlCb && controlCb('pick', i);
-  });
   const fmt = s => s.replace(/\*(.+?)\*/g, '<em>$1</em>');
   return {
     root,
     onStart(f) { startCb = f; },
     onControl(f) { controlCb = f; },
     chapters(names) {
-      names.forEach((n, i) => { for (const s of [selEl, pickEl]) s.add(new Option(n, String(i))); });
+      names.forEach((n, i) => { selEl.add(new Option(n, String(i))); });
     },
     chapter(i) { selEl.value = String(i); },
     bar: showBar,
