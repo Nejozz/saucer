@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOOK_FILE = os.path.join(ROOT, 'assets', 'look-defaults.json')
-MODES = {'real', 'comic', 'moebius'}
+MODES = {'real', 'comic', 'comicbook'}
 MAX_BODY = 64 * 1024
 
 

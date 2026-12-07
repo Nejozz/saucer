@@ -1,7 +1,7 @@
 {
-  "mode": "moebius",
+  "mode": "comicbook",
   "looks": {
-    "moebius": [
+    "comicbook": [
       {
         "controllers": {
           "exposure": 1,
@@ -42,7 +42,7 @@
           "Sun strength at 1 AU": 2.5,
           "planet sky (0 in space)": 0,
           "ambient reflections (real look)": 0,
-          "unlit darkness (Moebius)": 0.16
+          "unlit darkness (comic book)": 0.16
         },
         "folders": {}
       },

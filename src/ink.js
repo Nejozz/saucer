@@ -58,7 +58,7 @@ export const InkShader = {
     grain: { value: 0.04 },
     silhouette: { value: 0 },
     dynamicWeight: { value: 0 },
-    screenHatch: { value: 1 }    // 0 in the Moebius look (its materials hatch themselves)
+    screenHatch: { value: 1 }    // 0 in the comic book look (its materials hatch themselves)
   },
   vertexShader: /* glsl */`
     varying vec2 vUv;

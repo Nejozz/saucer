@@ -24,12 +24,12 @@ export const KINDS = {
   eye:     { roughness: 0.05, metalness: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.0 }
 };
 
-// ---------- Moebius look ----------
+// ---------- Comic book look ----------
 // Flat colour, Jean Giraud style: each surface gets exactly three values from the light it
 // receives: a cool coloured shadow (never black), a flat local colour, and a warm highlight.
 // Band edges are crisp. Textures are faded so panels read as drawn lines, not noise.
 // Coloured light (Hubert, the alarm) tints the bands, so moods still light the room.
-export const MOEBIUS = {
+export const COMICBOOK = {
   split: { value: 0.45 },          // irradiance where shadow turns to light
   hi: { value: 1.05 },             // where light turns to highlight
   soft: { value: 0.03 },           // band edge softness (characters: crisp comic shapes)
@@ -53,7 +53,7 @@ export const MOEBIUS = {
   palK: { value: 0.85 },
   // comic hatching drawn by the material itself, so EVERY surface gets it (seats included):
   // single lines in the shadow band, cross-hatching in deep shadow, feathered at the light edge
-  // These are linked to the Hatching panel by linkMoebiusHatch() (main.js), so the same sliders
+  // These are linked to the Hatching panel by linkComicbookHatch() (main.js), so the same sliders
   // drive both looks: on/off, ship / character strength, spacing, single and cross thresholds.
   hatchOn: { value: 1 }, hatchSp: { value: 7.0 }, hatchMid: { value: 0.11 }, hatchDark: { value: 0.045 },
   maskShip: { value: 0.35 }, maskCrew: { value: 1.0 },
@@ -62,16 +62,16 @@ export const MOEBIUS = {
   floor: { value: 0.05 }           // how bright a surface with no light on it stays (0 = black)
 };
 // call once per frame, before rendering
-export function updateMoebius(camera) { MOEBIUS.keyView.value.copy(MOEBIUS.keyWorld.value).applyMatrix4(camera.matrixWorldInverse); }
-export function linkMoebiusHatch(o) { Object.assign(MOEBIUS, o); }
-function moebiusFrom(src, crew) {
+export function updateComicbook(camera) { COMICBOOK.keyView.value.copy(COMICBOOK.keyWorld.value).applyMatrix4(camera.matrixWorldInverse); }
+export function linkComicbookHatch(o) { Object.assign(COMICBOOK, o); }
+function comicbookFrom(src, crew) {
   const m = new THREE.MeshLambertMaterial({
     color: src.color, map: src.map, side: src.side, emissive: src.emissive, emissiveMap: src.emissiveMap,
     transparent: src.transparent, opacity: src.opacity, depthWrite: src.depthWrite,
     polygonOffset: src.polygonOffset, polygonOffsetFactor: src.polygonOffsetFactor, polygonOffsetUnits: src.polygonOffsetUnits
   });
   m.onBeforeCompile = (sh) => {
-    for (const k in MOEBIUS) sh.uniforms['mb_' + k] = MOEBIUS[k];
+    for (const k in COMICBOOK) sh.uniforms['mb_' + k] = COMICBOOK[k];
     sh.fragmentShader = sh.fragmentShader
       .replace('void main() {', `uniform float mb_falloff, mb_floor, mb_split, mb_hi, mb_soft, mb_lift, mb_mapK, mb_tintK, mb_keyK, mb_palK, mb_hatchOn, mb_hatchSp, mb_hatchMid, mb_hatchDark, mb_maskShip, mb_maskCrew;
 uniform vec3 mb_ink;
@@ -148,18 +148,18 @@ void main() {`)
   vec3 outgoingLight = mbC + totalEmissiveRadiance;`);
   };
   if (crew) m.defines = { MB_CREW: '' };
-  m.customProgramCacheKey = () => 'moebius' + (crew ? '-crew' : '');
+  m.customProgramCacheKey = () => 'comicbook' + (crew ? '-crew' : '');
   m.userData.kind = src.userData.kind;
   return m;
 }
 
 export function makeLooks({ renderer, scene, meshes, ink, passes, lights, environment }) {
-  const realCache = new Map(), moeCache = new Map();
-  function moeFor(src, crew) {
+  const realCache = new Map(), cbCache = new Map();
+  function cbFor(src, crew) {
     if (!src.isMeshToonMaterial) return src;
     const key = src.uuid + (crew ? 'c' : '');
-    if (!moeCache.has(key)) moeCache.set(key, moebiusFrom(src, crew));
-    return moeCache.get(key);
+    if (!cbCache.has(key)) cbCache.set(key, comicbookFrom(src, crew));
+    return cbCache.get(key);
   }
   for (const m of meshes) m.userData.comicMat = m.material;
 
@@ -187,12 +187,12 @@ export function makeLooks({ renderer, scene, meshes, ink, passes, lights, enviro
   const inkPresets = {
     comic: { thickness: 1.6, depthK: 1.0, normalK: 1.0, hatch: 1, grain: 0.04, dynamicWeight: 1, hatchSpacing: 5, hatchMid: 0.11, hatchDark: 0.045 },
     real:  { thickness: 1.1, depthK: 1.0, normalK: 0.45, hatch: 0, grain: 0.02, hatchSpacing: 5, hatchMid: 0.11, hatchDark: 0.045 },
-    moebius: { thickness: 1.25, depthK: 1.0, normalK: 0.8, hatch: 1, screenHatch: 0, grain: 0.0, silhouette: 1.0, dynamicWeight: 1, hatchSpacing: 7, hatchMid: 0.11, hatchDark: 0.04 }
+    comicbook: { thickness: 1.25, depthK: 1.0, normalK: 0.8, hatch: 1, screenHatch: 0, grain: 0.0, silhouette: 1.0, dynamicWeight: 1, hatchSpacing: 7, hatchMid: 0.11, hatchDark: 0.04 }
   };
   const lightPresets = {
     comic: { front: 3.8, cabin: 4, bounce: 0.08, hubert: 2, screens: 2.4, sunAt1AU: 2.5, exposure: 1.0, env: 0 },
     real:  { front: 1.75, cabin: 1.2, bounce: 0.008, hubert: 1.4, screens: 1.6, sunAt1AU: 8, exposure: 0.72, env: 0.015 },
-    moebius: { front: 5, cabin: 2.2, bounce: 0.015, hubert: 1.4, screens: 2.2, sunAt1AU: 2.5, exposure: 1.0, env: 0 }
+    comicbook: { front: 5, cabin: 2.2, bounce: 0.015, hubert: 1.4, screens: 2.2, sunAt1AU: 2.5, exposure: 1.0, env: 0 }
   };
 
   const state = { mode: null };
@@ -202,7 +202,7 @@ export function makeLooks({ renderer, scene, meshes, ink, passes, lights, enviro
     for (const m of meshes) m.material = current(m);
     ink.uniforms.silhouette.value = 0; ink.uniforms.dynamicWeight.value = 0; ink.uniforms.screenHatch.value = 1;
     // every look starts from its own hatching defaults (the panel is shared, so values must not leak between looks)
-    MOEBIUS.maskShip.value = 0.35; MOEBIUS.maskCrew.value = 1.0;
+    COMICBOOK.maskShip.value = 0.35; COMICBOOK.maskCrew.value = 1.0;
     Object.entries(inkPresets[mode]).forEach(([k, v]) => ink.uniforms[k].value = v);
     const L = lightPresets[mode];
     lights.apply(L);
@@ -215,6 +215,6 @@ export function makeLooks({ renderer, scene, meshes, ink, passes, lights, enviro
     passes.bloom.enabled = real;
   }
   // Swap a mesh's material for a special render (the ink normal pass), then put back the current look's.
-  const current = (m) => state.mode === 'real' ? realFor(m.userData.comicMat) : state.mode === 'moebius' ? moeFor(m.userData.comicMat, m.userData.isCrew) : m.userData.comicMat;
+  const current = (m) => state.mode === 'real' ? realFor(m.userData.comicMat) : state.mode === 'comicbook' ? cbFor(m.userData.comicMat, m.userData.isCrew) : m.userData.comicMat;
   return { set, state, current, inkPresets, lightPresets };
 }

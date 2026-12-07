@@ -1,19 +1,19 @@
 // Art-direction pass (look development). Runs last, in display colours, after the ink pass.
 // Four candidate styles to compare on the real scene:
 //   1 mignola   spotted blacks: everything below a light threshold goes to solid ink; few flatc colours
-//   2 moebius   clean flatc colour bands, shadows become cool tints (no black), airy depth haze
+//   2 comicbook   clean flatc colour bands, shadows become cool tints (no black), airy depth haze
 //   3 verse     printed comic: halftone dots in the shadows, slightly misregistered colour plates
 //   4 painted   Kuwahara brush filter and canvas grain; lines thinned out by the preset
 // ?style=mignola (or K to cycle) picks one. 0 = off.
 import * as THREE from 'three';
 
-export const STYLES = ['off', 'mignola', 'moebius', 'verse', 'painted'];
+export const STYLES = ['off', 'mignola', 'comicbook', 'verse', 'painted'];
 
 // what each style also changes in the ink pass (line weight and hatching)
 export const STYLE_INK = {
   off: null,
   mignola: { thickness: 2.0, hatch: 0 },
-  moebius: null,                      // the Moebius look sets its own lines (look.js)
+  comicbook: null,                      // the comic book look sets its own lines (look.js)
   verse: { thickness: 2.2, hatch: 0 },
   painted: { thickness: 0.7, hatch: 0 }
 };
@@ -84,9 +84,9 @@ export const StyleShader = {
       return flatc;
     }
 
-    // ---------- 2. Moebius finish (the bands themselves are in the materials, look.js) ----------
+    // ---------- 2. Comic book finish (the bands themselves are in the materials, look.js) ----------
     // black space, cold dark haze in the cabin
-    vec3 moebius(vec3 c, vec2 uv, vec2 px){
+    vec3 comicbook(vec3 c, vec2 uv, vec2 px){
       float dist = depthM(uv);
       if (dist >= far * 0.99) {
         return c * 1.25;                     // space stays black: only stars and the Sun
@@ -151,7 +151,7 @@ export const StyleShader = {
       vec3 c = texture2D(tDiffuse, vUv).rgb;
       vec3 o = c;
       if (mode == 1) o = mignola(c, px);
-      else if (mode == 2) o = moebius(c, vUv, px);
+      else if (mode == 2) o = comicbook(c, vUv, px);
       else if (mode == 3) o = verse(vUv, px);
       else if (mode == 4) o = painted(vUv, px);
       // print paper grain for the ink styles

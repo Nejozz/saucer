@@ -29,7 +29,7 @@ export const test = {
   t: P.t !== undefined ? parseFloat(P.t) : 0,
   view: P.view || null,
   lowres: 'lowres' in P,
-  look: P.look || null,
+  look: (P.look === 'moebius' ? 'comicbook' : P.look) || null,   // the comic book look was called moebius until 2026-12-07
   cam: P.cam || null,
   act: P.act || null,
   seq: P.seq || null,

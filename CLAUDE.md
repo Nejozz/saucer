@@ -85,7 +85,7 @@ P plays it. Test a moment with `&seq=1.8`.
 ## Planet vistas (src/planets.js, Act 2)
 - Art target (Nejat's references, 2026-11-24): **Jean Giraud** for the line (thin, sure, broken contours; one-direction hatching that follows the form) and **Fiona Staples** for colour (painted gouache washes, cool violet shadow against warm light). Influence only, never copy their artwork. Hatching must stay visible at every distance (`hatchLines`: constant on-screen width and spacing, attached to the surface). The darkness is built with it: lines thicken toward the night side and the deepest shadow adds long solid brush strokes along the wind (a crossed second pass made a mechanical diamond net). No halftone dots, no cross-hatch grids, no near-black poster look (a harder pass was rejected as too hard). The atmosphere is 2-3 painted washes plus thin broken pen lines. Moons use the same language: painted rock, pen-drawn crater rims, violet shadow; Triton has its pale frozen cap and dark streaks. Layer 1, all drawn in the planet shader.
 - `PLANETS` holds one entry per planet (size, position, palette, bands, storm). `vistas.show(name)` turns the sky so the real Sun lights it from the side, hides the HUD and adds planetshine; `show(null)` restores everything.
-- Test: `?paused&t=6&look=moebius&vista=neptune&cam=0,2.25,0.35,0,1.75,-2.2`.
+- Test: `?paused&t=6&look=comicbook&vista=neptune&cam=0,2.25,0.35,0,1.75,-2.2`.
 - Everything outside the ship hangs from `turn` (identity outside vistas, so Act 1 stays pixel-identical). The ship's pose (`vistas.pos` in planet radii, `vistas.quat`) has the planet at the origin and the real sky fixed. The planet is drawn scaled about the camera to stay in front of the stars at the true apparent size.
 - Botch is the engineer and pilot: the flight controls start the moment he takes the yoke (click his marker, click the yoke (`ship.joystick.hit`), T, or the bar's TAKE THE YOKE). No pilot menu (Nejat, 2026-11-24). Toolbar (2026-12-06, `.fl-modes`, above the story bar, built from `TOOLS` + `ICON` in flight.js): icon buttons YOKE/LET GO (T), ORBIT (O, dim until Botch flies), CAMERA (F), SCAN (U), OUTSIDE (V), AR (I); the key sits small in each button's corner. No key list on screen any more (`LEGEND` is kept only as source text for the coming help page). The camera panel has × CLOSE. Outside view works at any time in flight. Until then WASD walks the camera as usual (`walker.noWalk` is only set while piloting or in the camera).
 - `src/flight.js`: free flight (WASD, arrows, Q/E), orbit (O; Z/X or wheel for distance), photo mode (F; Space shoots, wheel zooms, H shows the cockpit). Photos are real PNG blobs read right after the frame (`act1.afterDraw`), with a SAVE link, signed by André. André is the ship's photographer and nobody scores photos (Nejat: art is personal). `walker.noWalk` stops the same keys walking the camera.
@@ -133,11 +133,11 @@ P plays it. Test a moment with `&seq=1.8`.
 - Research board: SOLAR SYSTEM RESEARCH (knowledge rule: layout + leaked radio/TV only, nothing about Earth up close).
 - Cockpit platform: a 10 cm oval step (centre z -1.2, 8.3 x 3.9 m) under seats and console; the cockpit group sits at y 0.1. Old centre plate and floor rings/seams are gone.
 - Sun dead ahead (sunDir 0, 0.2, -1) with soft diffraction spikes; AR draws the Solar System round it to scale (8 orbits, giants labelled, Kuiper belt 30-50 AU) and an OORT CLOUD note (2,000-100,000 AU: not visible).
-- Moebius look hatches in the MATERIAL (look.js mb_hatchK): every surface, single lines in shadow, cross-hatch in deep shadow. Ink lines use dynamicWeight: heavier near, thinner far, characters bolder, swelling along strokes.
-- The Hatching panel drives the Moebius look too: Moebius materials share the ink uniforms (on/off, spacing, single/cross thresholds) and the ship/character masks via linkMoebiusHatch(); in Moebius the screen-space ink hatch is off (screenHatch 0) so there's no double hatching.
+- Comic book look hatches in the MATERIAL (look.js mb_hatchK): every surface, single lines in shadow, cross-hatch in deep shadow. Ink lines use dynamicWeight: heavier near, thinner far, characters bolder, swelling along strokes.
+- The Hatching panel drives the comic book look too: comic book materials share the ink uniforms (on/off, spacing, single/cross thresholds) and the ship/character masks via linkComicbookHatch(); in comic book the screen-space ink hatch is off (screenHatch 0) so there's no double hatching.
 - Wall modules lean in 0.06 rad (the shell starts curving at 1.55 m; upright panels poke through it at the top).
 - AR: only "SOL · STAR SYSTEM" (they haven't discovered the planets yet; no orbits, no planet names).
-- Each look (comic/real/moebius) sets its own hatching defaults on switch (spacing, thresholds, masks): the panel is shared, so values must not leak between looks. Moebius hatch: graded (fades in with darkness), strength = mask*1.4*0.8.
+- Each look (comic/real/comicbook) sets its own hatching defaults on switch (spacing, thresholds, masks): the panel is shared, so values must not leak between looks. Comic book hatch: graded (fades in with darkness), strength = mask*1.4*0.8.
 - No sky drift (space.group.rotation.y stays 0): Sol must stay dead ahead.
 - Ribs: floor to top, r 3.5 cm, taper to a closed tip over the top 40% (taperedTube). Snack bowl sits in a round holder at the desk's left end. Back-left: dining table + 3 tub chairs (walker obstacle).
 - Back-left wall (from the room, R->L): DECK 1 display (272.5°), food pod (290°), galley module (coffee machine, cookie jar, microwave; 307.5°), dining table growing out of the module at 325° (two tub chairs, pendant lamp with a warm point light). Snack bowl sits on a side tray clipped to the console's left end.
@@ -164,20 +164,20 @@ P plays it. Test a moment with `&seq=1.8`.
 ### Leg room, darkness, colour grade (2026-11-22)
 - Console undercut deeper: foot 4.2 (front) / 4.36 (back); thin desk lip. Service bay at r 4.17, tilted back (rotateX 0.49), hatch hinge 0.6. Cables from r 4.38.
 - Botch legs: hips at (±0.17, 0.8, -0.05), thighs on the cushion, knees bend over the front edge (pole (0,1.2,-0.6)).
-- Moebius darkness: key-direction bands now scale with real light (mbLit); unlit surfaces drop to MOEBIUS.floor (0.1, GUI "unlit darkness"). keyK 0.6. Moebius preset cabin 8, bounce 0.06.
+- Comic book darkness: key-direction bands now scale with real light (mbLit); unlit surfaces drop to COMICBOOK.floor (0.1, GUI "unlit darkness"). keyK 0.6. Comic book preset cabin 8, bounce 0.06.
 - GradeShader (style.js) as the last pass: contrast (1.15) / brightness / saturation — GUI folder "Colour grade".
 - testmode: &off=lights turns ceiling, fill, bounce, screen lights and Hubert off.
 
 ### Even Hubert glow, darker looks (2026-11-22)
 - Hubert: 4 soft point lights (decay 1.2, dist 8) at r HUB_R*0.5, HUB_Y-0.45 — no pools on the dome; setGlow v*1.6/N.
-- Moebius bands darker (shadow .46/.45/.68, mid .9, high 1.04, lift .12) + MOEBIUS.falloff 0.55 (bands dim away from the lights). Preset cabin 7.
+- Comic book bands darker (shadow .46/.45/.68, mid .9, high 1.04, lift .12) + COMICBOOK.falloff 0.55 (bands dim away from the lights). Preset cabin 7.
 - Real preset: cabin 3, bounce .02, hubert 2.5, screens 2, exposure .85, env .03. Screens light moved to (0,1.85,-4.1+CK) — no hot pool on the desk.
 - Colour grade: brightness slider replaced by "room light (keeps screens)" (scales all cabin lights from the preset) and "darken midtones" (gamma; whites stay white).
 
 ### Character redesign pass 1 (2026-11-22)
 - André: small almond eyes sunk into the skull (r .05, onFace sink .024) with socket ridges, neutral lid -0.4; tiny nose bump (y .17); wide mouth (y .112) with upper/lower lips (C_LIP 0x4f7556), lower lip drops when talking.
 - Botch → ladybird (ref: slim dark slate insect, orange spotted elytra): slate chitin body, ribbed belly plates, narrow thorax + neck Bone, big orange spotted wing-case dome (elytraTexture), small dark compound eyes with glints, brow ridges, hooked mandibles, 9-segment organic feelers (joints share the bend), thin knobbly arms/legs (knob 1.35), clawed hands, 3-claw feet.
-- Moebius: crew (MB_CREW) skip the desert palette, get 0.3× lift and full-strength maps.
+- Comic book: crew (MB_CREW) skip the desert palette, get 0.3× lift and full-strength maps.
 
 ### Character pass 2 (2026-11-22)
 - André: squarer shoulders (torso lathe), deltoid spheres at shoulder points, trapezius pads; shorter thicker neck into the skull underside (head y 1.2); skin lids with a dark lash rim (no dark shells, no under-eye bags); nose = soft wide bump with userData.noInk (hidden in the ink normal pass → shaded, not outlined) + two slits.
@@ -191,7 +191,7 @@ P plays it. Test a moment with `&seq=1.8`.
 - Main spot now comes from a curved light bar hung under the front of Hubert's rail (FL_R 2.25, FL_Y 3.02, ±24°), ship.frontLight {pos, target (0,1.1,-1.0)}. Ceiling ring = fill only.
 
 ### Lights split, André pass 3, Botch lighter (2026-11-22)
-- lights.cabin = ceiling light again (ring centre, slider "ceiling light"); new lights.front SpotLight at ship.frontLight (light bar under the rail front), slider "front light (pilots)", preset key `front` (comic 7, real 2.5, moebius 6); room-light master and alarm scale it too.
+- lights.cabin = ceiling light again (ring centre, slider "ceiling light"); new lights.front SpotLight at ship.frontLight (light bar under the rail front), slider "front light (pilots)", preset key `front` (comic 7, real 2.5, comicbook 6); room-light master and alarm scale it too.
 - André: bigger almond eyes (r .066, sink .026) in bigger sockets; rounder back of the skull (+4.5 cm bulge at y .36) with a nape dip; neck goes from between the shoulders into the back underside of the skull + neckBase collar blend; seat at r 3.02 (mkSeat r param), hands at z -0.42.
 - Botch colours lightened (shell 0x7c7aa6, belly 0x9c97c4, wings 0xb27cf5).
 
@@ -229,11 +229,11 @@ P plays it. Test a moment with `&seq=1.8`.
 ### Art direction: cool, dark, artistic (2026-11-23)
 - Real sky: `assets/stars.js` = HYG v4.4 (CC BY-SA 4.0, see `assets/CREDITS.md`; the credit must also appear in any shipped game), 15,597 stars to magnitude 7, one Points draw call. space.js: Sol stays dead ahead, the point opposite Andromeda maps onto it (the crew came from Andromeda, so it is dead behind), SKY_ROLL 130° frames Alpha Centauri and the Southern Cross in the front window. `space.skyDir(raHours, decDeg)` gives a real direction for HUD markers.
 - Milky Way (space.js, 2026-11-24): a faint painted band on the real galactic plane (violet washes, warm core in Sagittarius, dust rifts), so it crosses the front window by the Southern Cross. It keeps the same brightness in every view: Nejat compared exposure dimming near bright planets and chose no dimming. Away from the band, space stays black.
-- Space is true black (SKY 0x000000, median sky pixel 0), nebulae at opacity .015, window glass at .003. The Moebius finish pass (style.js) must not paint a sky behind the stars.
-- Cabin lights are cool (spot/fill 0xbcd2f5, front 0xcfe0ff, bounce 0x7f9bc7); all three look presets are darker. Moebius palette is blue-black / steel / pale ice. Sol stays the one warm accent.
+- Space is true black (SKY 0x000000, median sky pixel 0), nebulae at opacity .015, window glass at .003. The comic book finish pass (style.js) must not paint a sky behind the stars.
+- Cabin lights are cool (spot/fill 0xbcd2f5, front 0xcfe0ff, bounce 0x7f9bc7); all three look presets are darker. Comic book palette is blue-black / steel / pale ice. Sol stays the one warm accent.
 - GradeShader adds `cool` (blue-steel shadows, .55) and `vignette` (.45); defaults contrast 1.12, midtones 1.12, saturation .85. GUI: Colour grade.
 - Room light: the ceiling ring's fill is a decay-1 point light (`lights.fillK` 0.2 of the ceiling slider), so it reaches every wall. "screen glow" drives one soft point light per screen group (`findScreens` in lighting.js finds them: 3 console, status wall, fabricator, research board). Window readouts sit in one row along the top of the front window (y 2.82), above the console screens. The radar lies on the desk at r 3.7, tilted 28° toward the pilots (`mkScreen(..., onDesk)`), so it no longer blocks the window.
-- Moebius bands: characters keep crisp edges (`soft` .03); the ship uses `wallSoft` .34, because hard band edges turned overlapping lights into patches on the walls.
+- Comic book bands: characters keep crisp edges (`soft` .03); the ship uses `wallSoft` .34, because hard band edges turned overlapping lights into patches on the walls.
 - Screen frames are light steel (`BEZEL` in ship.js). Keep a frame's front face several mm behind its screen: rslab's front is z + depth + bevel, and equal depth z-fights (this garbled the fabricator screen). Thin light strips (wall, platform foot, desk lip) are `dynamic` with `userData.glowLine`: they write a special mask (`InkShader.glowMask`) in the normal pass, so the ink pass draws nothing on them and no outline around them. Do not use `noInk` for these: edges of the surface behind still cut the strip into dashes at some camera angles. The platform foot light is a true normal offset from the oval (scaling its axes made it dip into the bevel).
 - Run the game with `python3 tools/serve.py` (127.0.0.1:8000, no browser cache). "Save as default" POSTs to `/__look`, which writes `assets/look-defaults.json`: the project-wide default for every browser. Include that file when publishing. On claude.ai it saves to the artifact database instead. "Save this look" stays in this browser; the newest save of a look wins (`at` timestamp).
 - Save folder: "Save as default" also stores `_defaults[mode]` + `_defaultMode` in the browser; "Clear my default" goes back to built-in. A snapshot is [real, ink, hatching, lights, {art: 1, at, grade}]. Saves without `art` keep ink/hatching but skip their old, brighter lights.

@@ -8,7 +8,7 @@ import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import GUI from 'lil-gui';
-import { makeLooks, updateMoebius, linkMoebiusHatch, MOEBIUS } from './look.js';
+import { makeLooks, updateComicbook, linkComicbookHatch, COMICBOOK } from './look.js';
 import { makeLighting } from './lighting.js';
 import { makeCinema } from './cinema.js';
 import { InkShader, makeNormalMaterial } from './ink.js';
@@ -123,7 +123,7 @@ const looks = makeLooks({
   lights,
   environment: envMap
 });
-looks.set(['comic', 'moebius'].includes(test.look) ? test.look : 'real');
+looks.set(['comic', 'comicbook'].includes(test.look) ? test.look : 'real');
 if (test.off.has('ao')) ao.enabled = false;
 if (test.off.has('lights')) { for (const l of [lights.cabin, lights.front, lights.cabinFill, lights.bounce, lights.screens]) l.intensity = 0; ship.hubert.setGlow(0); }
 if (test.off.has('bloom')) bloom.enabled = false;
@@ -135,7 +135,7 @@ const bokeh = new BokehPass(scene, camera, { focus: 500, aperture: 0, maxblur: 0
 bokeh.enabled = false;
 composer.addPass(bokeh);
 composer.addPass(new OutputPass());
-// art-direction pass (style.js): off by default; ?style=mignola|moebius|verse|painted, K cycles
+// art-direction pass (style.js): off by default; ?style=mignola|comicbook|verse|painted, K cycles
 const stylePass = new ShaderPass(StyleShader);
 stylePass.uniforms.tDepth.value = nTarget.depthTexture;
 stylePass.uniforms.near.value = camera.near; stylePass.uniforms.far.value = camera.far;
@@ -145,7 +145,7 @@ composer.addPass(grade);
 const styleState = { name: new URLSearchParams(location.search).get('style') || 'off', inkBase: null };
 function applyStyle() {
   let i = Math.max(0, STYLES.indexOf(styleState.name));
-  if (i === 0 && looks.state.mode === 'moebius') i = 2;     // the Moebius look always uses its finish pass
+  if (i === 0 && looks.state.mode === 'comicbook') i = 2;     // the comic book look always uses its finish pass
   stylePass.uniforms.mode.value = i; stylePass.enabled = i > 0;
   const o = STYLE_INK[STYLES[i]];
   const u = ink.uniforms;
@@ -225,14 +225,14 @@ addEventListener('keydown', e => {
   if (e.code === 'KeyG' && test.dev) gui._hidden ? gui.show() : gui.hide();
   if (e.code === 'KeyP' && cinema) cinema.play();
   if (e.code === 'KeyK' && test.dev) { styleState.name = STYLES[(STYLES.indexOf(styleState.name) + 1) % STYLES.length]; styleState.inkBase = null; setMode(looks.state.mode); toast('Style: ' + styleState.name); }
-  if (e.code === 'KeyL' && test.dev) { const L = ['moebius', 'comic', 'real']; setMode(L[(L.indexOf(looks.state.mode) + 1) % L.length]); toast('Look: ' + looks.state.mode); }
+  if (e.code === 'KeyL' && test.dev) { const L = ['comicbook', 'comic', 'real']; setMode(L[(L.indexOf(looks.state.mode) + 1) % L.length]); toast('Look: ' + looks.state.mode); }
 });
 
 // ---------- tuning panel (lil-gui) ----------
 // Drag these to feel what each part of the ink look does.
 const gui = new GUI({ title: 'Ink + look (G)' });
 const u = ink.uniforms;
-gui.add(looks.state, 'mode', ['real', 'comic', 'moebius']).name('look (L)').onChange(v => setMode(v));
+gui.add(looks.state, 'mode', ['real', 'comic', 'comicbook']).name('look (L)').onChange(v => setMode(v));
 const fr = gui.addFolder('Realistic look');
 fr.add(renderer, 'toneMappingExposure', 0.3, 3, 0.05).name('exposure');
 fr.add(ao, 'blendIntensity', 0, 1.5, 0.05).name('ambient occlusion');
@@ -244,8 +244,8 @@ fi.add(u.thickness, 'value', 0.5, 3, 0.05).name('line width');
 fi.add(u.depthK, 'value', 0, 3, 0.05).name('silhouette lines');
 fi.add(u.normalK, 'value', 0, 3, 0.05).name('crease lines');
 fi.addColor({ c: '#' + u.inkColor.value.getHexString() }, 'c').name('ink colour').onChange(v => u.inkColor.value.set(v));
-// the Moebius materials read the very same uniforms, so this panel drives both looks
-linkMoebiusHatch({ hatchOn: u.hatch, hatchSp: u.hatchSpacing, hatchMid: u.hatchMid, hatchDark: u.hatchDark, maskShip: nMatShip.uniforms.uMask, maskCrew: nMatHatch.uniforms.uMask });
+// the comic book materials read the very same uniforms, so this panel drives both looks
+linkComicbookHatch({ hatchOn: u.hatch, hatchSp: u.hatchSpacing, hatchMid: u.hatchMid, hatchDark: u.hatchDark, maskShip: nMatShip.uniforms.uMask, maskCrew: nMatHatch.uniforms.uMask });
 const fh = gui.addFolder('Hatching');
 fh.add(u.hatch, 'value', 0, 1, 1).name('on / off');
 fh.add(nMatShip.uniforms.uMask, 'value', 0, 1, 0.05).name('ship surfaces');
@@ -264,7 +264,7 @@ fl.add(lights.screens, 'intensity', 0, 10, 0.05).name('screen glow');
 fl.add(lights.levels, 'sunAt1AU', 0, 20, 0.1).name('Sun strength at 1 AU').onChange(() => lights.setSunDistance(lights.sunAU));
 fl.add(lights.planetSky, 'intensity', 0, 3, 0.05).name('planet sky (0 in space)');
 fl.add(scene, 'environmentIntensity', 0, 2, 0.05).name('ambient reflections (real look)');
-fl.add(MOEBIUS.floor, 'value', 0, 0.6, 0.01).name('unlit darkness (Moebius)');
+fl.add(COMICBOOK.floor, 'value', 0, 0.6, 0.01).name('unlit darkness (comic book)');
 const fg = gui.addFolder('Colour grade');
 fg.add(grade.uniforms.contrast, 'value', 0.5, 2, 0.01).name('contrast');
 // room light: scales every cabin light together; screens, LEDs and stars glow by themselves, so they stay bright
@@ -300,6 +300,9 @@ const LOOK_FOLDERS = [fr, fi, fh, fl];
 const STORE_KEY = 'saucer.look.v2';
 let projectLook = test.paused ? null :   // test frames ignore saved looks, so the same URL stays the same frame
   await fetch('./assets/look-defaults.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).catch(() => null);
+// The comic book look was called "moebius" until 2026-12-07: older saves are renamed as they load.
+const renameOld = (o) => o && JSON.parse(JSON.stringify(o).replace(/"moebius"/g, '"comicbook"').replace(/\(Moebius\)/g, '(comic book)'));
+projectLook = renameOld(projectLook);
 const savedAt = (s) => s?.[4]?.at || 0;
 const newestLook = (...list) => list.filter(Boolean).reduce((a, b) => (!a || savedAt(b) >= savedAt(a) ? b : a), null);
 function defaultMode(all) {
@@ -321,8 +324,8 @@ async function writeProjectLook(msg) {
 let cloudDoc = null, cloudData = null;
 const store = {
   get() {
-    if (cloudData) return JSON.parse(JSON.stringify(cloudData));
-    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || {}; } catch { return {}; }
+    if (cloudData) return renameOld(cloudData);
+    try { return renameOld(JSON.parse(localStorage.getItem(STORE_KEY))) || {}; } catch { return {}; }
   },
   async set(v) {
     let ok = false;
@@ -343,7 +346,7 @@ async function initCloud() {
     const snap = await Promise.race([cloudDoc.get(), new Promise(r => setTimeout(() => r(null), 10000))]);
     if (snap && snap.exists) {
       cloudData = JSON.parse(JSON.stringify(snap.data()));
-      if (!test.paused) setMode(test.look || defaultMode(cloudData) || cloudData._mode || 'moebius');
+      if (!test.paused) setMode(test.look || defaultMode(cloudData) || cloudData._mode || 'comicbook');
     }
   } catch (e) { console.warn('Artifact database not available:', e && e.code); }
 }
@@ -441,7 +444,7 @@ if (!test.dev) {
 if (test.paused) { gui.hide(); document.getElementById('hint').style.display = 'none'; }
 else {
   const saved = store.get();
-  const startMode = test.look || defaultMode(saved) || saved._mode || 'moebius';
+  const startMode = test.look || defaultMode(saved) || saved._mode || 'comicbook';
   setMode(startMode);
   initCloud();
 }
@@ -470,7 +473,7 @@ renderer.info.autoReset = false;
 window.__THREE_GAME_DIAGNOSTICS__ = { renderer: null };
 function draw() {
   renderer.info.reset();
-  camera.updateMatrixWorld(); updateMoebius(camera);
+  camera.updateMatrixWorld(); updateComicbook(camera);
   renderNormals(); composer.render();
   const i = renderer.info;
   window.__THREE_GAME_DIAGNOSTICS__.renderer = {
