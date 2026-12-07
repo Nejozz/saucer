@@ -60,7 +60,7 @@ P plays it. Test a moment with `&seq=1.8`.
 - `python3 tools/diff.py a.png b.png --out diff.png` compares decoded pixels.
 - A change that must not alter the image must be pixel-identical. Look at screenshots of every change.
 - Style tools (G settings panel, L look, K style, and their hint text) are developer-only: on for localhost / 127.0.0.1 /
-  file, or with `?dev`; off on the published game (`test.dev` in testmode.js). `?player` turns them off locally to
+  file, or with `?dev`; off on the published game (`test.dev` in testmode.js). For players the panel is never put on the page (lil-gui `autoPlace: false`; it still exists off-page because saved looks load through its folders) and the DEV key line (`#hint`) is only created in developer mode, so nothing flashes while the game loads. `?player` turns them off locally to
   preview what players see. Players get the look saved with "Save as default" (`assets/look-defaults.json`).
 
 ## Act 1 (src/act1.js, src/audio.js)

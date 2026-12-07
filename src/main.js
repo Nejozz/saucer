@@ -230,7 +230,10 @@ addEventListener('keydown', e => {
 
 // ---------- tuning panel (lil-gui) ----------
 // Drag these to feel what each part of the ink look does.
-const gui = new GUI({ title: 'Ink + look (G)' });
+// Players never get the panel on the page: it is built off-page (the saved looks load through its folders)
+// and only placed in developer mode, so nothing flashes on screen while the game loads.
+const devUI = test.dev && !test.paused;
+const gui = new GUI({ title: 'Ink + look (G)', autoPlace: devUI });
 const u = ink.uniforms;
 gui.add(looks.state, 'mode', ['real', 'comic', 'comicbook']).name('look (L)').onChange(v => setMode(v));
 const fr = gui.addFolder('Realistic look');
@@ -437,12 +440,13 @@ for (const k of Object.keys(VIEWS)) fv.add(camActs, k).name('go to: ' + k);
 fv.add(camera, 'fov', 40, 100, 1).name('field of view').onChange(() => camera.updateProjectionMatrix());
 gui.close();
 // players get the look saved as default; the style tools stay with the developer
-if (!test.dev) {
-  gui.hide();
-  document.getElementById('hint').style.display = 'none';   // players learn the controls from first-use hints (hints.js)
+// the developer key line; players learn the controls from the control hints (hints.js)
+if (devUI) {
+  const hint = document.createElement('div'); hint.id = 'hint';
+  hint.innerHTML = 'DEV · <b>L</b> look · <b>K</b> style · <b>P</b> cinematic · <b>G</b> settings';
+  document.body.appendChild(hint);
 }
-if (test.paused) { gui.hide(); document.getElementById('hint').style.display = 'none'; }
-else {
+if (!test.paused) {
   const saved = store.get();
   const startMode = test.look || defaultMode(saved) || saved._mode || 'comicbook';
   setMode(startMode);
