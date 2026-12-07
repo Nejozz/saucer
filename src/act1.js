@@ -18,7 +18,9 @@ const MOOD_CSS = { neutral: '#5fb7ff', disapproval: '#ffb347', delighted: '#ff6a
 
 export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, walker, VIEWS, test, hud, vistas, hover, hints, post }) {
   const audio = makeAudio();
-  const ui = buildUI();
+  // STORY is locked on the published game for now (Nejat, 2026-12-07); it still plays locally and with ?dev
+  const storyLocked = !test.dev;
+  const ui = buildUI(storyLocked);
   const hub = ship.hubert;
   const flight = makeFlight({ vistas, walker, camera, ship, crew, renderer, audio, test, post, space, hints });
 
@@ -1034,6 +1036,7 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
   }
   function start(which = 'all') {
     if (which === 'fly') return startFly();
+    if (storyLocked) return;
     S.on = true; S.t = 0;
     document.documentElement.classList.add('act-on');
     ui.menu(false); ui.bar(!test.paused);
@@ -1159,7 +1162,7 @@ function makeProbe(space) {
 }
 
 // ============================================================ UI (DOM overlay)
-function buildUI() {
+function buildUI(locked) {
   const css = `
   .act-ui { position: fixed; inset: 0; pointer-events: none; font-family: "Avenir Next", "Helvetica Neue", "Segoe UI", Arial, sans-serif; z-index: 5; }
   .act-bubble { position: absolute; left: 0; top: 0; max-width: 340px; padding: 10px 14px 11px; background: #fffdf4; color: #15121c;
@@ -1206,6 +1209,7 @@ function buildUI() {
   .act-ui button.alt { background: #efe4c8; }
   .act-modes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 6px; }
   .act-ui .act-modes button { display: flex; flex-direction: column; align-items: center; gap: 4px; width: min(250px, calc(100vw - 48px)); padding: 14px 16px; }
+  .act-ui .act-modes button.soon { background: #3a3d48; color: #b9bdc8; cursor: default; box-shadow: none; }
   .act-modes b { font-size: 20px; letter-spacing: .16em; } .act-modes small { font-size: 11px; font-weight: 400; letter-spacing: .02em; opacity: .8; }
   html.act-on #hint { display: none; }
   .act-note { position: absolute; right: max(16px, 6vw); top: 50%; width: min(280px, calc(100vw - 32px)); box-sizing: border-box; padding: 16px 20px 18px; display: none;
@@ -1241,9 +1245,9 @@ function buildUI() {
     <div class="act-impact">IMPACT <span>12</span></div><div class="act-goal"></div><div class="act-prompt"></div>
     <div class="act-card act-skipcard"><h2></h2><p></p><button></button></div>
     <div class="act-menu"><h1>SAUCER</h1><p>André, Botch and Hubert, one light-day from a small yellow star.</p>
-      <div class="act-modes"><button data-go="all"><b>STORY</b><small>The whole adventure</small></button><button data-go="fly"><b>EXPLORE</b><small>Fly the Solar System. No story, no sound</small></button></div>
-      <select class="act-pick" aria-label="Choose a scene"><option value="">CHOOSE A SCENE…</option></select>
-      <p style="font-size:12px;margin-top:14px">Click or Space: next line · Esc: pause · B / N: previous / next scene · R: restart · M: mute</p>
+      <div class="act-modes"><button data-go="all"${locked ? ' disabled class="soon"' : ''}><b>STORY</b><small>${locked ? 'Coming soon' : 'The whole adventure'}</small></button><button data-go="fly"><b>EXPLORE</b><small>Fly the Solar System. No story, no sound</small></button></div>
+      <select class="act-pick" aria-label="Choose a scene"${locked ? ' hidden' : ''}><option value="">CHOOSE A SCENE…</option></select>
+      <p style="font-size:12px;margin-top:14px"${locked ? ' hidden' : ''}>Click or Space: next line · Esc: pause · B / N: previous / next scene · R: restart · M: mute</p>
       <p style="font-size:11px;margin:2px 0 0;opacity:.6">Star data: <a href="https://codeberg.org/astronexus/hyg" target="_blank" rel="noopener" style="color:inherit">HYG Database</a> by David Nash, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY-SA 4.0</a></p></div>
     <div class="act-title"><h1>SAUCER</h1></div>
     <div class="act-note"><h3>THE VIZIER</h3>
