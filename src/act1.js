@@ -1071,10 +1071,9 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     let pi = 0;
     S.autopick = () => { if (S.clickables.pod.active && !S.side && pi < picks.length) onClick(picks[pi++]); };
     const u = update; S.update = (dt) => { S.autopick(); u(dt); };
-  } else if (!test.paused) {
-    ui.menu(true);
-    ui.onStart(start);
-  }
+  } else if (!test.paused) ui.menu(true);
+  // the menu's buttons must work however the page was opened: after MENU from a ?play= link they did nothing
+  if (!test.paused) ui.onStart(start);
 
   // countdown phase flag for "early" joystick clicks
   Object.defineProperty(S, 'main', { get() { return ship.radar.blip ? 'countdown' : 'run'; }, set() {} });
