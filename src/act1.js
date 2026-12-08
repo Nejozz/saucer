@@ -690,9 +690,9 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
   CAMS.nep = [new THREE.Vector3(0, 2.25, 0.35), new THREE.Vector3(0, 1.75, -2.2)];   // both pilots, the planet through the window
   const OUTSIDE = new THREE.Vector3(0.2, 2.1, -7);
   const eyeOn = (who, other) => look(who, () => crew[other].eyeHeight());
-  function setNeptune(d, storm, mode) {
+  function setNeptune(d, storm, mode, planet = 'neptune') {
     drama.off();
-    vistas.show('neptune'); vistas.place(d); vistas.storm(storm, true);
+    vistas.show(planet); vistas.place(d); vistas.storm(storm, true);
     walker.goTo(...CAMS.nep, 0.01);
     look('andre', OUTSIDE).act(); look('botch', OUTSIDE).act();
     flight.start(mode);
@@ -1031,7 +1031,9 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     S.mainTh = null; S.freeFly = true;
     audio.hold(true);
     ui.counters(false); ui.bar(!test.paused, true, true);
-    setNeptune(4, 1, 'fly');
+    // which planet EXPLORE opens at: &planet=uranus for now, until Botch's system map can jump there
+    const planet = new URLSearchParams(location.search).get('planet') === 'uranus' ? 'uranus' : 'neptune';
+    setNeptune(4, 1, 'fly', planet);
     flight.takeControls();                        // EXPLORE starts inside, Botch already flying (Nejat, 2026-12-07); V for the outside view
   }
   function start(which = 'all') {

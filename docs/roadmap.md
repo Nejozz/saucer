@@ -150,6 +150,20 @@ Konuşulacak açık sorular:
 
 ---
 
+## 5. Gezegenden gezegene sıçrama ve Uranüs (8 Aralık 2026, onaylandı)
+
+**Sıçramayı Botch yapar.** Pilot o; sistem haritası da onun tarafında, onun konsolunda.
+
+- **Sistem haritası (Botch'un konsolunda):** Güneş ve 8 gezegen bugünkü gerçek konumlarında, mesafeler sıkıştırılmış (gerçek ölçekte iç gezegenler görünmez). Geminin yeri işaretli. Etiketler ekibin bilgisine göre: gidilmemiş gezegen "PLANET ?", gidilince Botch'un taktığı isim, taranınca Hubert'in bulduğu gerçek isim. Hazır gezegenlerde SIÇRA, hazır olmayanlar soluk (Botch bir laf eder). Araç çubuğunda HARİTA butonu.
+- **Sıçrama (5-6 sn, atlanabilir):** gemi hedefe döner, CHARGE dolar, Botch HOP düğmesine basar, Act 1'in ışık çizgileri, flaş, gezegen uzaktan büyüyerek varış.
+- **Gökyüzü yere göre değişir:** Güneş uzaklığa göre parlar, önceki gezegen AR'da nokta olur. Hubert varışta tek cümle söyler (gerçek mesafe ya da ışık süresi; şaka, ders değil).
+- **EXPLORE** son kalınan gezegende başlar, yapılmış her gezegen açık. **STORY'de** sıçramayı senaryo açar.
+- Yakıt ya da kaynak yönetimi yok.
+
+**Sıra:** (1) kodu çok gezegenli yapmak ve Uranüs'ü çizmek (test: `?vista=uranus`, EXPLORE), (2) harita ve sıçrama, (3) Uranüs'ün tarayıcı paneli ve Botch'un isimleri.
+
+**Uranüs:** 98° yan yatmış; soluk camgöbeği, çok silik bantlar; kuzey kutbu yazda, parlak pus başlığı; 13 ince koyu halka (Epsilon en parlak); Miranda, Ariel, Umbriel, Titania, Oberon, Puck. Botch'un isimleri sonra (şimdilik geçici).
+
 ## Sırada bekleyen
 
 - **"Kadran" sahnesi** (müzik kavgası, Act 2 açılışı). Senaryosu `docs/act-1-script.md` dosyasının sonunda. Madde 2'deki hikâye değişikliğinden sonra yeniden bakılacak.

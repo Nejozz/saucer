@@ -515,7 +515,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     scan.update(dt);
     if (scan.isOpen !== scanLit) modes();
     arT += dt; ar.update(arT, S.photo || S.outside);
-    const tt = scan.scanning ? 'SCANNING…' : `${scan.seen}/9 FOUND`;
+    const tt = scan.scanning ? 'SCANNING…' : `${scan.seen}/${scan.bodies().length} FOUND`;
     if (tt !== tileText) { tileText = tt; tile.set(tt); }
     if (S.photo) {
       const z = axis('KeyX', 'KeyZ');
@@ -527,7 +527,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
       compress(dt);
     }
     if (S.outside) outer.visible = !(S.photo && (S.trackK > 0 || S.mm > 85));   // the hull would fill a long lens
-    $('.fl-read').textContent = S.photo ? `CAMERA · ${Math.round(S.mm)} MM · ${FILTERS[vistas.filter]} · ${S.track >= 0 ? `${scan.label(S.track)} · ${Math.round(vistas.moonView(S.track).km).toLocaleString('en-US')} KM` : `${(Math.max(0, d - 1) * 24.6).toFixed(0)} THOUSAND KM`}` : S.outside ? `HUBCAP ${HULL_W} M · NEPTUNE ABOUT ${Math.round(49244000 / HULL_W / 1e5) / 10} MILLION TIMES WIDER` : `${S.photo ? 'CAMERA' : S.mode === 'orbit' ? 'ORBIT' : 'FLIGHT'} · ${(Math.max(0, d - 1) * 24.6).toFixed(0)} THOUSAND KM`;
+    $('.fl-read').textContent = S.photo ? `CAMERA · ${Math.round(S.mm)} MM · ${FILTERS[vistas.filter]} · ${S.track >= 0 ? `${scan.label(S.track)} · ${Math.round(vistas.moonView(S.track).km).toLocaleString('en-US')} KM` : `${(Math.max(0, d - 1) * vistas.km / 1000).toFixed(0)} THOUSAND KM`}` : S.outside ? `HUBCAP ${HULL_W} M · ${vistas.label} ABOUT ${Math.round(vistas.km * 2000 / HULL_W / 1e5) / 10} MILLION TIMES WIDER` : `${S.photo ? 'CAMERA' : S.mode === 'orbit' ? 'ORBIT' : 'FLIGHT'} · ${(Math.max(0, d - 1) * vistas.km / 1000).toFixed(0)} THOUSAND KM`;
   }
 
   // ---------- photos ----------
@@ -552,7 +552,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
       S.shots.push(shot); album.add(url);
       $('.fl-card img').src = url; $('.fl-card').style.display = 'block';
       $('.fl-rate').textContent = `PHOTO ${n} · ANDRÉ`;
-      const a = $('.fl-card a'); a.href = url; a.download = `saucer-neptune-${String(n).padStart(2, '0')}.png`;
+      const a = $('.fl-card a'); a.href = url; a.download = `saucer-${vistas.name || 'space'}-${String(n).padStart(2, '0')}.png`;
       api.onShot?.(shot);
     });
   }

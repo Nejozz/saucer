@@ -40,6 +40,37 @@ const MOONS = [
     rows: [['WIDTH', 'about 66 km'], ['ORBIT', 'tilted, to dodge the Ex']],
     hubert: 'Its tilted orbit swings above and below the other one on every pass.', botch: 'She changed her whole route. Iconic.' }
 ];
+// Uranus (facts: NASA/JPL, Voyager 2). Botch's names here are placeholders until Nejat picks them (2026-12-08).
+const URANUS = {
+  name: 'THE FAINTING SULTANA', real: 'URANUS', kind: 'ICE GIANT',
+  air: [['HYDROGEN', 83], ['HELIUM', 15], ['METHANE', 2.3]],
+  made: 'Water, ammonia and methane ices round a small rocky core',
+  rows: [['WIDTH', '51,118 km'], ['CLOUD TOPS', '-224 °C'], ['WINDS', 'up to 900 km/h'], ['DAY', '17.2 hours'], ['YEAR', '30,687 days']],
+  hubert: 'It rolls round the Sun on its side. Each pole gets 42 years of daylight, then 42 years of night.',
+  spectrum: { lines: [[543, .2], [619, .55], [727, .8], [890, 1]], note: 'Dark bands: methane again. More of it high up, so it looks paler than the Vizier.', botch: 'Same scratch. Copycat.' },
+  botch: 'She FAINTED. Season 3. Nobody has helped her up since.'
+};
+const URANUS_MOONS = [
+  { name: 'THE SEAMSTRESS', real: 'MIRANDA', kind: 'PATCHWORK MOON', air: null, made: 'Ice and rock, broken and pieced back together',
+    rows: [['WIDTH', '472 km'], ['TALLEST CLIFF', 'about 20 km']],
+    hubert: 'A rock dropped off its tallest cliff would fall for about twelve minutes.', botch: 'Sewn together from leftovers. Like the finale.' },
+  { name: 'THE PEARL', real: 'ARIEL', kind: 'ICE MOON', air: null, made: 'Water ice and rock',
+    rows: [['WIDTH', '1,158 km'], ['FACE', 'the brightest and youngest here']],
+    hubert: 'Long canyons and very few craters. Something smoothed it over not long ago.', botch: 'Smooth skin. Suspicious. Who is she hiding from.' },
+  { name: 'THE WIDOW', real: 'UMBRIEL', kind: 'ICE MOON', air: null, made: 'Dark ice and rock',
+    rows: [['WIDTH', '1,169 km'], ['FACE', 'the darkest here']],
+    hubert: 'Almost all of it is dark. One bright ring sits near its edge.', botch: 'In black since episode 12. Still wears the ring.' },
+  { name: 'THE HEIR', real: 'TITANIA', kind: 'ICE MOON', air: null, made: 'Ice and rock',
+    rows: [['WIDTH', '1,577 km'], ['RANK', 'the largest moon here']],
+    hubert: 'Its canyons run for over a thousand kilometres.', botch: 'Next in line. Look at her, waiting.' },
+  { name: 'THE OLD KHAN', real: 'OBERON', kind: 'ICE MOON', air: null, made: 'Ice and rock, a little red',
+    rows: [['WIDTH', '1,523 km'], ['FACE', 'craters on craters']],
+    hubert: 'The oldest face here. One mountain stands about 11 km high.', botch: 'Retired. Still watching everybody.' },
+  { name: 'THE PAGE', real: 'PUCK', kind: 'SMALL MOON', air: null, made: 'Dark ice and rock',
+    rows: [['WIDTH', 'about 162 km'], ['FOUND', '1985']],
+    hubert: 'The probe you met found this one on its way past.', botch: 'Carries the messages. Reads all of them.' }
+];
+const CATALOG = { neptune: { planet: NEPTUNE, moons: MOONS }, uranus: { planet: URANUS, moons: URANUS_MOONS } };
 const SAVE = 'saucer.scans.v1';
 
 export function makeScanner({ vistas, camera, audio }) {
@@ -85,7 +116,10 @@ export function makeScanner({ vistas, camera, audio }) {
 
   let seen = new Set();
   try { seen = new Set(JSON.parse(localStorage.getItem(SAVE) || '[]')); } catch { /* private window: this session only */ }
-  const total = 1 + MOONS.length;
+  // the planet the ship is at; Neptune's finds keep their old keys (-1, 0, 1 ...), other planets' are 'uranus:-1' and so on
+  const cat = () => CATALOG[vistas.name] || CATALOG.neptune;
+  const key = (i) => (!vistas.name || vistas.name === 'neptune' ? i : `${vistas.name}:${i}`);
+  const has = (i) => seen.has(key(i));
   let job = null, open = false, msgT = 0;
   const tgt = new THREE.Vector3(), dir = new THREE.Vector3(), v = new THREE.Vector3();
 
@@ -108,19 +142,19 @@ export function makeScanner({ vistas, camera, audio }) {
   const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
   // ‹ › leaf through everything already scanned (planet first, then the moons in order), without scanning again
   let shown = -1;
-  const found = () => [-1, ...MOONS.map((_, k) => k)].filter(k => seen.has(k));
+  const found = () => [-1, ...cat().moons.map((_, k) => k)].filter(has);
   function flip(d) {
     const f = found(); if (f.length < 2) return;
     show(f[(Math.max(0, f.indexOf(shown)) + d + f.length) % f.length]);
   }
   function show(i) {
-    const d = i < 0 ? NEPTUNE : MOONS[i]; shown = i;
+    const d = i < 0 ? cat().planet : cat().moons[i]; shown = i;
     const f = found(), nav = f.length > 1;
     const air = d.air ? `<h5>ATMOSPHERE</h5>${d.air.map(([n, p]) => {
       const num = typeof p === 'number', w = num ? p : p === 'most' ? 95 : 3;
       return `<div class="bar"><span>${esc(n)}</span><i><b style="width:${Math.max(2, w)}%"></b></i><em>${num ? `${p}%` : esc(p)}</em></div>`;
     }).join('')}` : '<h5>ATMOSPHERE</h5><div class="row"><span>none</span><span></span></div>';
-    panel.innerHTML = `<header><h4>${esc(d.real)}</h4><small>${seen.size}/${total}</small>${nav ? '<button class="nv" data-d="-1" aria-label="Previous find" title="Previous find">‹</button><button class="nv" data-d="1" aria-label="Next find" title="Next find">›</button>' : ''}<button class="x" aria-label="Close" title="Close (U)">×</button></header><div class="nick">no, it's ${esc(d.name.toLowerCase())}</div><div class="k">${esc(d.kind)}</div>${air}
+    panel.innerHTML = `<header><h4>${esc(d.real)}</h4><small>${f.length}/${1 + cat().moons.length}</small>${nav ? '<button class="nv" data-d="-1" aria-label="Previous find" title="Previous find">‹</button><button class="nv" data-d="1" aria-label="Next find" title="Next find">›</button>' : ''}<button class="x" aria-label="Close" title="Close (U)">×</button></header><div class="nick">no, it's ${esc(d.name.toLowerCase())}</div><div class="k">${esc(d.kind)}</div>${air}
       ${d.spectrum ? `<h5>SPECTRUM · 400-950 NM</h5><canvas width="520" height="40"></canvas><div class="sp">${esc(d.spectrum.note)} <em>${esc(d.spectrum.botch)}</em></div>` : ''}<h5>MADE OF</h5><div>${esc(d.made)}</div><h5>READINGS</h5>${d.rows.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join('')}
       <p class="hub">${esc(d.hubert)}</p><p class="bot">${esc(d.botch)}</p>`;
     panel.scrollTop = 0; panel.style.display = 'block'; open = true;
@@ -142,19 +176,19 @@ export function makeScanner({ vistas, camera, audio }) {
 
   const api = {
     onScan: null, onSeen: null,
-    bodies() { return [NEPTUNE, ...MOONS].map((d, k) => ({ real: d.real, name: d.name, seen: seen.has(k - 1) })); },   // planet first (index -1)
-    applyNames() { MOONS.forEach((m, i) => { if (seen.has(i) && i < vistas.moonCount) vistas.setMoonName(i, m.real); }); },   // after a planet is (re)built
-    label(i) { return seen.has(i) ? MOONS[i].real : `MOON ${i + 1}/${vistas.moonCount}`; },
+    bodies() { const c = cat(); return [c.planet, ...c.moons].map((d, k) => ({ real: d.real, name: d.name, seen: has(k - 1) })); },   // this planet first (index -1)
+    applyNames() { cat().moons.forEach((m, i) => { if (has(i) && i < vistas.moonCount) vistas.setMoonName(i, m.real); }); },   // after a planet is (re)built
+    label(i) { return has(i) ? cat().moons[i].real : `MOON ${i + 1}/${vistas.moonCount}`; },
     hide,
     get scanning() { return !!job; },
     get isOpen() { return open; },
-    get seen() { return seen.size; },
+    get seen() { return found().length; },
     toggle() {
       if (job || open) { hide(); audio.click(); return; }
       const i = pick();
       if (i === -2) { audio.click(); note('Nothing in the scanner. Point the ship at something.'); return; }
       panel.style.display = 'none'; msgT = 0;
-      job = { i, t: 0, dur: seen.has(i) ? 0.7 : 1.9 };
+      job = { i, t: 0, dur: has(i) ? 0.7 : 1.9 };
       audio.ping();
     },
     update(dt) {
@@ -163,8 +197,8 @@ export function makeScanner({ vistas, camera, audio }) {
       job.t += dt;
       if (job.t < job.dur) return;
       const i = job.i; job = null; ring.style.display = 'none';
-      seen.add(i);
-      if (i >= 0) vistas.setMoonName(i, MOONS[i].real);
+      seen.add(key(i));
+      if (i >= 0) vistas.setMoonName(i, cat().moons[i].real);
       try { localStorage.setItem(SAVE, JSON.stringify([...seen])); } catch { /* not saved: fine */ }
       audio.chirp();
       show(i);

@@ -17,7 +17,7 @@ const ORBITS = {
   jupiter: [34.40, 0.08309, 5.203], saturn: [49.94, 0.03346, 9.537], uranus: [313.23, 0.01173, 19.19], neptune: [304.88, 0.005981, 30.07]
 };
 const INNER = ['mercury', 'venus', 'earth', 'mars'];          // within 2° of the Sun from out here: dots, not labels
-const OUTER = ['jupiter', 'saturn', 'uranus'];
+const OUTER = ['jupiter', 'saturn', 'uranus', 'neptune'];   // minus the one we're at
 
 function helio(name, days) {
   const [L0, n, a] = ORBITS[name], L = THREE.MathUtils.degToRad(L0 + n * days);
@@ -78,16 +78,18 @@ export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'ne
 
   // ---------- where the planets are, seen from here, in the system frame (the Sun at space.sunDir) ----------
   const days = (Date.UTC(2026, 10, 24) - Date.UTC(2000, 0, 1, 12)) / 864e5;
-  const here = helio(home, days);
-  const s = here.clone().negate().normalize(), n = new THREE.Vector3(0, 0, 1), w = new THREE.Vector3().crossVectors(n, s);
   const S = space.sunDir.clone().normalize();
   const N = space.skyDir(18, 66.5607); N.addScaledVector(S, -N.dot(S)).normalize();   // the ecliptic pole, square to the Sun
   const W = new THREE.Vector3().crossVectors(N, S);
-  const toGame = (v) => new THREE.Vector3().addScaledVector(S, v.dot(s)).addScaledVector(N, v.dot(n)).addScaledVector(W, v.dot(w)).normalize();
-  const planets = [...INNER, ...OUTER].map(name => {
-    const rel = helio(name, days).sub(here);
-    return { name, dir: toGame(rel), au: rel.length(), inner: INNER.includes(name) };
-  });
+  function planetsFrom(home) {                            // the other planets, seen from `home`
+    const here = helio(home, days);
+    const s = here.clone().negate().normalize(), n = new THREE.Vector3(0, 0, 1), w = new THREE.Vector3().crossVectors(n, s);
+    const toGame = (v) => new THREE.Vector3().addScaledVector(S, v.dot(s)).addScaledVector(N, v.dot(n)).addScaledVector(W, v.dot(w)).normalize();
+    return [...INNER, ...OUTER.filter(o => o !== home)].map(name => {
+      const rel = helio(name, days).sub(here);
+      return { name, dir: toGame(rel), au: rel.length(), inner: INNER.includes(name) };
+    });
+  }
 
   // ---------- the brackets (canvas sprites, drawn at 2x like the window HUD) ----------
   const root = new THREE.Group(); root.visible = false; scene.add(root);
@@ -145,9 +147,14 @@ export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'ne
   const T = [];
   const add = (kind, col, size, dot, extra) => { const t = { kind, m: bracket(col, size, dot), a: dot ? null : arrow(col), pos: new THREE.Vector3(), name: '', sub: '', ...extra }; T.push(t); return t; };
   add('sun', AMBER, 1.05, false);
-  for (const p of planets) add('planet', CYAN, p.inner ? 1 : 0.9, p.inner, { p });
   add('home', CYAN, 1, false);
-  let moonT = [];
+  let moonT = [], planetT = [], homeName = null;
+  const drop = (list) => { for (const m of list) { root.remove(m.m.sp); m.m.sp.material.map.dispose(); m.m.sp.material.dispose(); m.a?.el.remove(); T.splice(T.indexOf(m), 1); } };
+  function setHome(name) {                                // a new planet: the others move in the sky
+    drop(planetT); homeName = name;
+    planetT = planetsFrom(name).map(p => add('planet', CYAN, p.inner ? 1 : 0.9, p.inner, { p }));
+  }
+  setHome(home);
 
   const inv = new THREE.Quaternion(), d = new THREE.Vector3(), q = new THREE.Vector3(), camQ = new THREE.Quaternion();
   const R = 470;
@@ -160,7 +167,7 @@ export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'ne
     } else if (t.kind === 'home') {
       t.pos.copy(vistas.planetWorld());
       const seen = scan.bodies()[0].seen;
-      t.name = seen ? scan.bodies()[0].real : 'PLANET'; t.sub = `${Math.round(Math.max(0, vistas.dist - 1) * 24.6).toLocaleString('en-US')} THOUSAND KM`;
+      t.name = seen ? scan.bodies()[0].real : 'PLANET'; t.sub = `${Math.round(Math.max(0, vistas.dist - 1) * vistas.km / 1000).toLocaleString('en-US')} THOUSAND KM`;
     } else {
       vistas.moonWorld(t.i, t.pos);
       t.name = scan.label(t.i); t.sub = `${Math.round(vistas.moonView(t.i).km).toLocaleString('en-US')} KM`;
@@ -181,8 +188,9 @@ export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'ne
     const show = on && vistas.on && !hidden;
     root.visible = show; edge.style.display = show ? 'block' : 'none';
     if (!show) return;
+    if (vistas.name && vistas.name !== homeName) { setHome(vistas.name); count = -1; }
     if (count !== vistas.moonCount) {                         // a new planet: one target per moon
-      for (const m of moonT) { root.remove(m.m.sp); m.m.sp.material.map.dispose(); m.m.sp.material.dispose(); m.a.el.remove(); T.splice(T.indexOf(m), 1); }
+      drop(moonT);
       count = vistas.moonCount;
       moonT = Array.from({ length: count }, (_, i) => add('moon', MOON, 0.9, false, { i }));
     }

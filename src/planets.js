@@ -27,7 +27,7 @@ const PLANETS = {
   neptune: {
     tilt: 0.49,
     // real sizes and distances (km), scaled by Neptune's radius. Positions round the orbit are fixed, chosen for the view.
-    km: 24622,
+    label: 'NEPTUNE', km: 24622,
     // real ring radii and widths (km; NASA NSSDC, PDS Ring-Moon Systems). Brightness is art: the real rings are almost invisible.
     rings: [{ km: 41900, w: 2000, a: .05 }, { km: 53200, w: 113, a: .42 }, { km: 55200, w: 4000, a: .024 }, { km: 57200, w: 100, a: .2 }, { km: 62933, w: 35, a: .55 }],   // Galle, Le Verrier, Lassell, Arago, Adams
     arcs: [[211, 5], [224, 1.8], [229, .7], [236, 2], [243.3, .6]],   // Adams ring: Fraternité, Égalité 1 and 2, Liberté, Courage, inside 45°, just behind Galatea
@@ -44,8 +44,36 @@ const PLANETS = {
     from: [-0.968, 0.1, -0.25],                           // where the ship arrives: the Sun lights the planet from the left
     bands: 24, hatch: 150, spot: [0, 0.37, 0.93], palette: [0x12296f, 0x1f55a8, 0x2f88c8, 0x78c8d6, 0xeef5e4],
     ink: 0x090d2c, night: 0x1a1246, warm: 0xffd9a8, rim: 0xfff0d6, air: 0x6cc4ea, light: 0x6fa5e8
+  },
+  // Uranus rolls round the Sun on its side (axis 97.8°). In 2026 its north pole is about 18° from the Sun: a bright polar
+  // cap, faint bands, almost no storms (Hubble and Webb, 2022-2025). The arrival side shows the cap and the rings open.
+  uranus: {
+    label: 'URANUS', km: 25559,
+    pole: [-0.309, 0.194, -0.931],                        // the north pole in the system frame (tilt and yaw are worked out below)
+    // real ring radii and widths (km; Voyager 2, PDS). They are narrow and dark; brightness is art. ζ and the outer dusty ν, μ are wide washes.
+    rings: [{ km: 39600, w: 3500, a: .012 }, { km: 41837, w: 1.5, a: .132 }, { km: 42234, w: 2, a: .132 }, { km: 42571, w: 2.5, a: .144 }, { km: 44718, w: 7, a: .18 },
+      { km: 45661, w: 8, a: .18 }, { km: 47176, w: 1.6, a: .12 }, { km: 47627, w: 3, a: .156 }, { km: 48300, w: 6, a: .18 }, { km: 50024, w: 2, a: .096 }, { km: 51149, w: 58, a: .36 },
+      { km: 67300, w: 3800, a: .018 }, { km: 97700, w: 17000, a: .012 }],   // ζ, 6, 5, 4, α, β, η, γ, δ, λ, ε (the bright one), ν, μ
+    ringCol: 0xc6d2d8,
+    moons: [
+      { a: 129390, r: 236, at: 35, incl: 4.3, round: true, groove: 1, c: [0xc9c6c2, 0x6f6e78] },        // Miranda: patchwork, grooved ovals, huge cliffs
+      { a: 190900, r: 579, at: 150, round: true, gain: .62, craters: .45, c: [0xe2e0dc, 0x8a8c96] },     // Ariel: the brightest, a young face
+      { a: 266000, r: 585, at: 255, round: true, gain: .34, c: [0x8a8790, 0x45434e] },                    // Umbriel: the darkest
+      { a: 436300, r: 789, at: 85, round: true, craters: .8, c: [0xc7bfb8, 0x6f6872] },                   // Titania: the largest, long canyons
+      { a: 583500, r: 761, at: 205, round: true, gain: .46, c: [0xbfaea4, 0x6a5c62] },                    // Oberon: old, cratered, a little red
+      { a: 86000, r: 81, at: 320, axes: [170, 160, 150], rough: .06, c: [0x9a979e, 0x55525e] }           // Puck
+    ],
+    from: [-0.747, 0.149, -0.648],                        // about 48° off the Sun: mostly lit, cap toward us
+    storm: 0, cap: 1, cloud: .3, hot: 0, trueLo: [.38, .57, .6], trueHi: [.52, .7, .7],
+    bands: 14, hatch: 150, spot: [0, 0, 1], palette: [0x22606f, 0x377f8e, 0x4f99a6, 0x6db2ba, 0xd6efea],
+    ink: 0x0a2430, night: 0x1c2450, warm: 0xffe2b8, rim: 0xf2fbf4, air: 0x93dfe6, light: 0x8fd4dc
   }
 };
+// a planet with a `pole` gets its axis tilt (about z) and a turn about y that puts the pole there
+for (const p of Object.values(PLANETS)) if (p.pole) {
+  const v = new THREE.Vector3(...p.pole).normalize();
+  p.tilt = Math.acos(v.y); p.yaw = Math.atan2(v.z, -v.x);
+}
 
 function planetMaterial(p) {
   return new THREE.ShaderMaterial({
@@ -54,11 +82,13 @@ function planetMaterial(p) {
       uNight: { value: new THREE.Color(p.night) }, uWarm: { value: new THREE.Color(p.warm) },
       uL: { value: new THREE.Vector3(0, 1, 0) }, uBands: { value: p.bands }, uHatch: { value: p.hatch },
       uSpot: { value: new THREE.Vector3(...p.spot).normalize() }, uDetail: { value: 0 }, uPx: { value: 1 }, uFilter: { value: 0 },
+      uStorm: { value: p.storm ?? 1 }, uCap: { value: p.cap || 0 }, uCloud: { value: p.cloud ?? 1 }, uHot: { value: p.hot ?? 1 },
+      uT0: { value: new THREE.Vector3(...(p.trueLo || [.4, .58, .62])) }, uT1: { value: new THREE.Vector3(...(p.trueHi || [.6, .76, .78])) },
       uSlot: { value: new THREE.Vector3(0, 1, 3) }, uSLo: { value: new THREE.Vector3(.22, .2, .08) }, uSGain: { value: new THREE.Vector3(.9, 1.25, 2.4) }, uDrift: { value: 1 }
     },
     vertexShader: `varying vec3 vP, vN, vW;
       void main() { vP = position; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uP[5], uInk, uRim, uNight, uWarm, uL, uSpot, uSlot, uSLo, uSGain; uniform float uBands, uHatch, uDetail, uPx, uFilter, uDrift; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
+    fragmentShader: `uniform vec3 uP[5], uInk, uRim, uNight, uWarm, uL, uSpot, uSlot, uSLo, uSGain, uT0, uT1; uniform float uBands, uHatch, uDetail, uPx, uFilter, uDrift, uStorm, uCap, uCloud, uHot; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
       // the stack's filter wheel (Voyager's own): 0 orange, 1 green, 2 blue, 3 violet, 4 clear, 5 methane. Each frame is black and white.
       vec3 fw(float s) { return s < .5 ? vec3(.92, 0., 0.) : s < 1.5 ? vec3(0., 1., 0.) : s < 2.5 ? vec3(0., .35, .75) : s < 3.5 ? vec3(0., 0., 1.) : vec3(.3, .4, .3); }
       float frame(float s, vec3 tc, float cl, float lv, float lit, float y) {
@@ -67,7 +97,7 @@ function planetMaterial(p) {
       }
       vec2 storm(vec3 Q, vec3 e1, vec3 e2, vec2 n) {         // the dark storm and its pale eyebrow seen from Q (the stack moves them between frames)
         vec2 sp = vec2(dot(Q, e1) / 1.8, dot(Q, e2)) + n; float fr = step(0., dot(Q, uSpot)), bw = .024 * max(0., 1. - abs(sp.x) / .34);
-        return vec2(smoothstep(.2, .11, length(sp)) * fr, (1. - smoothstep(bw * .45, bw, abs(length(vec2(sp.x, sp.y + .1)) - .36))) * smoothstep(.1, .15, sp.y) * fr);
+        return vec2(smoothstep(.2, .11, length(sp)) * fr, (1. - smoothstep(bw * .45, bw, abs(length(vec2(sp.x, sp.y + .1)) - .36))) * smoothstep(.1, .15, sp.y) * fr) * uStorm;
       }
       vec3 heat(float t) {                                    // thermal palette: cold violet-black, red, orange, pale yellow
         t = clamp(t, 0., 1.);
@@ -84,7 +114,7 @@ function planetMaterial(p) {
         // one big dark storm
         vec3 e1 = normalize(cross(vec3(0, 1, 0), uSpot)), e2 = cross(uSpot, e1);
         vec2 sp = vec2(dot(P, e1) / 1.8, dot(P, e2)) + (vec2(w, w2) - .5) * .035; float sd = length(sp);
-        float front = step(0., dot(P, uSpot)), inSpot = smoothstep(.2, .11, sd) * front;
+        float front = step(0., dot(P, uSpot)) * uStorm, inSpot = smoothstep(.2, .11, sd) * front;   // uStorm 0: no storm (Uranus)
         f = mix(f, .03 + sd * 2.1 + .05 * smoothstep(.015, .07, sd) * sin(atan(sp.y, sp.x) * 3. + sd * 42.), inSpot);
         // colour: gouache shapes with soft, slightly uneven edges and a little pigment in the wash
         float pig = fbm(vec3(P.x * 5., P.y * 34., P.z * 5.) + w * 2.);
@@ -95,8 +125,13 @@ function planetMaterial(p) {
         float browW = .024 * max(0., 1. - abs(sp.x) / .34);
         float brow = (1. - smoothstep(browW * .45, browW, abs(length(vec2(sp.x, sp.y + .1)) - .36))) * smoothstep(.1, .15, sp.y) * front;
         float c = fbm(vec3(P.x * 2.2, P.y * 52., P.z * 2.2) + w * .9 + 3.);
-        float cirrus = smoothstep(.685, .735, c + uDetail * .1 * (fine - .42) + .1 * smoothstep(.3, .17, sd) * (1. - inSpot));
+        float cirrus = smoothstep(.685, .735, c + uDetail * .1 * (fine - .42) + .1 * smoothstep(.3, .17, sd) * (1. - inSpot)) * uCloud;
+        // a pale polar cap of haze round the north pole, a darker collar just outside it (Uranus)
+        float cap = uCap * smoothstep(.84, .91, P.y + (w - .5) * .05 + (pig - .5) * .02);   // down to about 60° north
+        float collar = uCap * smoothstep(.7, .76, P.y + (w - .5) * .05) * (1. - smoothstep(.78, .84, P.y + (w - .5) * .05));
+        col = mix(col, uP[0], collar * .35);
         col = mix(col, uP[4], max(cirrus * .9, brow));
+        col = mix(col, mix(uP[3], uP[4], .22), cap * .55);
         // the line: thin contours on some band edges, swelling and breaking like a pen
         float dl = abs(fract(lv + .5) - .5) / max(fwidth(lv), 1e-4);
         float pen = fbm(vec3(P.x * 3.4, P.y * 15., P.z * 3.4) + 11.);
@@ -120,18 +155,18 @@ function planetMaterial(p) {
         col = mix(col, uRim, pow(1. - nv, 7.) * smoothstep(-.02, .3, d) * .5);
         // the camera's filter wheel: the same planet at other wavelengths
         if (uFilter > .5) {
-          float hi = max(cirrus, brow);
+          float hi = max(max(cirrus, brow), cap);
           vec3 f;
           if (uFilter < 1.5) f = vec3(.012 + .008 * lv) * (1. - .2 * exp(-P.y * P.y / .08)) * (.4 + .6 * lit) + vec3(.85) * hi * lit;   // methane band (Hubble 619/890 nm): dark disc, tropics about 20% darker, high clouds bright
           else if (uFilter < 2.5) f = vec3(.008, .012, .022) * (.5 + lit) + vec3(.62, .74, .9) * hi * (.3 + .7 * lit) + vec3(.3, .34, .4) * exp(-pow(P.y / .012, 2.)) * .35 * lit + vec3(.05, .07, .1) * pow(1. - nv, 4.);   // infrared, as Webb records it: methane leaves a dark disc with bright high clouds and a thin equator line. Raise the exposure for the published look
-          else if (uFilter < 3.5) f = heat(.2 + .26 * pow(1. - nv, 2.) + .62 * smoothstep(-.55, -.95, P.y) + .05 * exp(-P.y * P.y / .02) + (w2 - .5) * .06);   // heat (VLT VISIR): the whole disc glows, brighter at the limb, with a hot south pole; sunlight doesn't matter
+          else if (uFilter < 3.5) f = heat(.2 + .26 * pow(1. - nv, 2.) + .62 * uHot * smoothstep(-.55, -.95, P.y) + .05 * exp(-P.y * P.y / .02) + (w2 - .5) * .06);   // heat (VLT VISIR): the whole disc glows, brighter at the limb, with a hot south pole; sunlight doesn't matter
           else if (uFilter < 4.5) f = vec3(.26, .25, .36) * (.35 + .65 * lit) * (.72 + .28 * nv) + vec3(.55, .52, .8) * smoothstep(.2, .05, nv) * .6 * smoothstep(-.1, .3, d);   // ultraviolet (Hubble WFPC2): almost featureless, darker toward the edge, a thin bright haze at the limb
-          else if (uFilter < 5.5) f = mix(vec3(.4, .58, .62), vec3(.6, .76, .78), clamp(lv / 4., 0., 1.) * .55) * (.22 + .78 * lit) + vec3(.85, .92, .92) * hi * .55 * lit;   // true colour (Irwin et al. 2024): a pale greenish blue, softer bands than the old Voyager composites
+          else if (uFilter < 5.5) f = mix(uT0, uT1, clamp(lv / 4., 0., 1.) * .55) * (.22 + .78 * lit) + vec3(.85, .92, .92) * hi * .55 * lit;   // true colour (Irwin et al. 2024): a pale greenish blue, softer bands than the old Voyager composites
           else {
             // the stack, Voyager style: three black-and-white frames through three filters (orange, green and violet in 1989),
             // taken 18 minutes apart (the clouds drift, so they fringe) and stacked as red, green and blue, then contrast-stretched.
             // That stretch is what made Neptune so blue. The player picks the three filters; the default is the 1989 set.
-            vec3 tc = mix(vec3(.4, .58, .62), vec3(.6, .76, .78), clamp(lv / 4., 0., 1.) * .55) * (.22 + .78 * lit);
+            vec3 tc = mix(uT0, uT1, clamp(lv / 4., 0., 1.) * .55) * (.22 + .78 * lit);
             // the clouds and the storm drift between frames (exaggerated: the real 18 minutes move them only about 1°, invisible at this size)
             float sh = .12 * uDrift, cs = cos(sh), sn = sin(sh);
             vec3 Pa = vec3(cs * P.x - sn * P.z, P.y + .012 * uDrift, sn * P.x + cs * P.z), Pb = vec3(cs * P.x + sn * P.z, P.y - .012 * uDrift, -sn * P.x + cs * P.z);
@@ -181,10 +216,10 @@ function moonMaterial(d, p, seed) {
       uA: { value: new THREE.Color(d.c[0]) }, uB: { value: new THREE.Color(d.c[1]) }, uInk: { value: new THREE.Color(p.ink) },
       uNight: { value: new THREE.Color(p.night) }, uWarm: { value: new THREE.Color(p.warm) }, uRim: { value: new THREE.Color(p.rim) },
       uL: { value: new THREE.Vector3(0, 1, 0) }, uLo: { value: new THREE.Vector3(0, 1, 0) }, uDark: { value: 0 },
-      uSeed: { value: seed * 7.31 + 3 }, uGain: { value: d.cap ? 0.54 : 0.5 }, uCap: { value: d.cap || 0 }, uCraters: { value: d.craters ?? 1 }, uPx: { value: 1 }, uFilter: { value: 0 }
+      uSeed: { value: seed * 7.31 + 3 }, uGain: { value: d.gain ?? (d.cap ? 0.54 : 0.5) }, uCap: { value: d.cap || 0 }, uGroove: { value: d.groove || 0 }, uCraters: { value: d.craters ?? 1 }, uPx: { value: 1 }, uFilter: { value: 0 }
     },
     vertexShader: `varying vec3 vP, vN, vW; void main() { vP = normalize(position); vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uA, uB, uInk, uNight, uWarm, uRim, uL, uLo; uniform float uDark, uSeed, uGain, uCap, uCraters, uPx, uFilter; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
+    fragmentShader: `uniform vec3 uA, uB, uInk, uNight, uWarm, uRim, uL, uLo; uniform float uDark, uSeed, uGain, uCap, uGroove, uCraters, uPx, uFilter; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
       vec3 h33(vec3 p) { return fract(sin(vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)))) * 43758.5453); }
       // nearest crater: x = distance / radius, yzw = offset from its centre in radii
       vec4 crater(vec3 p) {
@@ -209,6 +244,13 @@ function moonMaterial(d, p, seed) {
           float streak = smoothstep(.58, .64, fbm(vec3(P.x * 5., P.y * 26., P.z * 5.) + uSeed)) * smoothstep(.0, .3, -P.y) * (1. - capK);
           col = mix(col, uB * .62, streak * .65);
           col = mix(col, vec3(.78, .84, .86), capK);
+        }
+        // Miranda: big patches of parallel grooves, light and dark, as if the moon was stitched from leftovers
+        if (uGroove > 0.) {
+          float pz = smoothstep(.45, .5, fbm(P * 1.7 + uSeed + 2.));
+          float g = sin(dot(P, normalize(vec3(.8, .5, .3))) * 44. + fbm(P * 3. + uSeed) * 9.);
+          col = mix(col, col * mix(.5, 1.35, smoothstep(-.25, .25, g)), pz * uGroove * .9);
+          col = mix(col, uInk, (1. - smoothstep(.0, .012, abs(fbm(P * 1.7 + uSeed + 2.) - .475))) * uGroove * .7);   // the cliffs round each patch
         }
         // craters at two sizes: a shaded bowl, a lit far wall, a broken pen rim
         float pen = fbm(P * 8. + uSeed + 9.), rimInk = 0.;
@@ -291,7 +333,7 @@ function ringMaterial(p) {
     uniforms: {
       uC: { value: p.rings.map(r => r.km / p.km) }, uW: { value: p.rings.map(r => r.w / p.km) }, uA: { value: p.rings.map(r => r.a) },
       uArc: { value: (p.arcs || []).map(([c, h]) => new THREE.Vector2(THREE.MathUtils.degToRad(c), THREE.MathUtils.degToRad(h))) },
-      uLs: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(0xbfdcf2) }, uWarm: { value: new THREE.Color(p.warm) }, uFilter: { value: 0 }
+      uLs: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(p.ringCol ?? 0xbfdcf2) }, uWarm: { value: new THREE.Color(p.warm) }, uFilter: { value: 0 }
     },
     vertexShader: `varying vec3 vP; varying float vD;
       void main() { vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; gl_Position.z = min(gl_Position.z, gl_Position.w * .99999); }`,
@@ -368,7 +410,8 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
   const body = new THREE.Mesh(new THREE.SphereGeometry(1, 128, 96), new THREE.MeshBasicMaterial());
   body.rotation.order = 'ZYX';                            // spin about the planet's own tilted axis
   const air = new THREE.Mesh(new THREE.SphereGeometry(SHELL, 96, 64), new THREE.MeshBasicMaterial());
-  air.renderOrder = 1; group.add(body, air);
+  const poleG = new THREE.Group();                        // turns the planet's axis about y (planets with a `pole`); identity for Neptune
+  poleG.add(body); air.renderOrder = 1; group.add(poleG, air);
   group.traverse(o => o.layers.set(1));
   const light = new THREE.DirectionalLight(0xffffff, 0); scene.add(light, light.target);   // planetshine into the cabin
   light.target.position.set(0, 1, -1);
@@ -382,20 +425,21 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
   const labelMaps = new Map(), labelFor = (s) => { if (!labelMaps.has(s)) labelMaps.set(s, moonLabel(s)); return labelMaps.get(s); };
   let ring = null;
   function buildRings(p) {
-    if (ring) { group.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring = null; }
+    if (ring) { poleG.remove(ring); ring.geometry.dispose(); ring.material.dispose(); ring = null; }
     if (!p.rings) return;
-    const a = (p.rings[0].km - p.rings[0].w) / p.km, b = (p.rings[p.rings.length - 1].km + 600) / p.km;
+    const a = Math.min(...p.rings.map(r => r.km - r.w)) / p.km, b = (Math.max(...p.rings.map(r => r.km + (r.w > 1200 ? r.w / 2 : 0))) + 600) / p.km;
     const geo = new THREE.RingGeometry(a, b, 512, 6); geo.rotateX(-Math.PI / 2);
     ring = new THREE.Mesh(geo, ringMaterial(p));
     ring.rotation.z = p.tilt; ring.layers.set(1); ring.renderOrder = 2; ring.frustumCulled = false;
-    ring.material.uniforms.uLs.value.copy(L0).applyAxisAngle(ZAX, -p.tilt);
-    group.add(ring);
+    const ls = ring.material.uniforms.uLs.value.copy(L0); if (p.yaw) ls.applyAxisAngle(YAX, -p.yaw); ls.applyAxisAngle(ZAX, -p.tilt);
+    poleG.add(ring);
   }
   function buildMoons(p) {
     moons.forEach(m => { moonG.remove(m.mesh, m.tag); m.mesh.geometry.dispose(); m.mesh.material.dispose(); m.tag.material.dispose(); });
     moons = (p.moons || []).map((d, i) => {
       const a = d.a / p.km, th = THREE.MathUtils.degToRad(d.at);
       const at = new THREE.Vector3(Math.cos(th), 0, Math.sin(th)).multiplyScalar(a).applyAxisAngle(new THREE.Vector3(1, 0, 0), d.incl || 0).applyAxisAngle(ZAX, p.tilt);
+      if (p.yaw) at.applyAxisAngle(YAX, p.yaw);
       const geo = d.round ? new THREE.SphereGeometry(1, 64, 44) : moonShape(d, i + 1);
       const mesh = new THREE.Mesh(geo, moonMaterial(d, p, i)); mesh.layers.set(1);
       mesh.material.uniforms.uPx.value = renderer.getPixelRatio();
@@ -423,12 +467,12 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
       }
     }
   }
-  let cur = null, glare = 0;
+  let cur = null, curName = null, glare = 0;
   const pos = new THREE.Vector3(0, 0, 3), quat = new THREE.Quaternion(), inv = new THREE.Quaternion();
   const eye = new THREE.Vector3(), view = new THREE.Vector3();   // eye: how far a long lens pulls the viewpoint back from the ship
   const L0 = new THREE.Vector3(), L = new THREE.Vector3(), T = new THREE.Vector3(), C = new THREE.Vector3(), V = new THREE.Vector3();
   const st = { rot: 0, rotT: 0 };
-  const m = new THREE.Matrix4(), ORIGIN = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), ZAX = new THREE.Vector3(0, 0, 1);
+  const m = new THREE.Matrix4(), ORIGIN = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), ZAX = new THREE.Vector3(0, 0, 1), YAX = UP;
 
   function applyPose() {
     if (!cur) return;
@@ -474,7 +518,9 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
   }
   // the longitude that puts the storm between the ship and the Sun-lit side
   function stormFacing() {
-    const v = pos.clone().normalize().applyAxisAngle(ZAX, -cur.tilt), l = L0.clone().applyAxisAngle(ZAX, -cur.tilt);
+    const v = pos.clone().normalize(), l = L0.clone();
+    if (cur.yaw) { v.applyAxisAngle(YAX, -cur.yaw); l.applyAxisAngle(YAX, -cur.yaw); }
+    v.applyAxisAngle(ZAX, -cur.tilt); l.applyAxisAngle(ZAX, -cur.tilt);
     v.addScaledVector(l, 0.16);                           // just on the lit side of the middle of the window
     return Math.atan2(v.x, v.z);
   }
@@ -482,14 +528,15 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
     const p = name && PLANETS[name];
     if (!p) {
       if (!cur) return;
-      cur = null; glare = 0; lens = 1; zoomDetail = 0; eye.set(0, 0, 0); spike.visible = false; group.visible = false; moonG.visible = false; light.intensity = 0; burst.visible = false; ghosts.forEach(g => { g.s.visible = false; });
+      cur = null; curName = null; glare = 0; lens = 1; zoomDetail = 0; eye.set(0, 0, 0); spike.visible = false; group.visible = false; moonG.visible = false; light.intensity = 0; burst.visible = false; ghosts.forEach(g => { g.s.visible = false; });
       turn.quaternion.identity(); turn.updateMatrixWorld(); space.setFilter(0);
       space.dust.visible = true;
       if (ship.group.userData.outerDish) ship.group.userData.outerDish.visible = true;
       hud.setVisible(true); hud.setGauges(true);
       return;
     }
-    cur = p;
+    cur = p; curName = name;
+    poleG.rotation.y = p.yaw || 0;
     L0.copy(space.sunDir).normalize();
     body.material = planetMaterial(p); air.material = airMaterial(p, SHELL);
     air.material.uniforms.uCell.value = 3.2 * renderer.getPixelRatio();
@@ -536,7 +583,7 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
     get stack() { return stack; },
     setStack(o) { Object.assign(stack, o); if (o.slots) stack.slots = [...o.slots]; applyStack(); },
     pos, quat, sunDir: L0, sunNow: L,
-    stormPoint() { return body.material.uniforms.uSpot.value.clone().applyEuler(body.rotation); },   // on the surface, planet at the origin
+    stormPoint() { const v = body.material.uniforms.uSpot.value.clone().applyEuler(body.rotation); return cur?.yaw ? v.applyAxisAngle(YAX, cur.yaw) : v; },   // on the surface, planet at the origin
     setZoomDetail(k) { zoomDetail = k; if (cur) applyPose(); },   // a long lens shows the finer cloud streaks
     get moonCount() { return moons.length; },
     moonWorld(i, out) { return moons[i].mesh.getWorldPosition(out); },
@@ -568,6 +615,9 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
       for (const m of moons) { V.copy(p).sub(m.at); const min = m.r * 2.2; if (V.length() < min) p.copy(m.at).addScaledVector(V.normalize(), min); }
     },
     get on() { return !!cur; },
+    get name() { return curName; },                       // 'neptune', 'uranus' or null
+    get km() { return cur?.km || 0; },                    // the planet's radius
+    get label() { return cur?.label || 'NEPTUNE'; },
     get dist() { return pos.length(); },
     get glare() { return glare; },
     planetWorld() { return T.clone().multiplyScalar(RENDER); },
