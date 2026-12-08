@@ -51,9 +51,10 @@ const PLANETS = {
     label: 'URANUS', km: 25559,
     pole: [-0.309, 0.194, -0.931],                        // the north pole in the system frame (tilt and yaw are worked out below)
     // real ring radii and widths (km; Voyager 2, PDS). They are narrow and dark; brightness is art. ζ and the outer dusty ν, μ are wide washes.
-    rings: [{ km: 39600, w: 3500, a: .012 }, { km: 41837, w: 1.5, a: .132 }, { km: 42234, w: 2, a: .132 }, { km: 42571, w: 2.5, a: .144 }, { km: 44718, w: 7, a: .18 },
-      { km: 45661, w: 8, a: .18 }, { km: 47176, w: 1.6, a: .12 }, { km: 47627, w: 3, a: .156 }, { km: 48300, w: 6, a: .18 }, { km: 50024, w: 2, a: .096 }, { km: 51149, w: 58, a: .36 },
-      { km: 67300, w: 3800, a: .018 }, { km: 97700, w: 17000, a: .012 }],   // ζ, 6, 5, 4, α, β, η, γ, δ, λ, ε (the bright one), ν, μ
+    rings: [{ km: 39600, w: 3500, a: .012 }, { km: 41837, w: 1.5, a: .09 }, { km: 42234, w: 2, a: .09 }, { km: 42571, w: 2.5, a: .1 }, { km: 44718, w: 7, a: .13 },
+      { km: 45661, w: 8, a: .13 }, { km: 47176, w: 1.6, a: .08 }, { km: 47627, w: 3, a: .11 }, { km: 48300, w: 6, a: .13 }, { km: 50024, w: 2, a: .07 }, { km: 51149, w: 58, a: .62, pen: 2.4 },
+      { km: 67300, w: 3800, a: .007 }, { km: 97700, w: 17000, a: .005 }],   // ζ, 6, 5, 4, α, β, η, γ, δ, λ, ε (the bright one, as in Keck and Webb), ν, μ (faint)
+    dust: [.5, .45],                                      // the dusty rings: little grain, soft edges (Webb shows smooth faint bands)
     ringCol: 0xc6d2d8,
     moons: [
       { a: 129390, r: 236, at: 35, incl: 4.3, round: true, groove: 1, c: [0xc9c6c2, 0x6f6e78] },        // Miranda: patchwork, grooved ovals, huge cliffs
@@ -64,7 +65,7 @@ const PLANETS = {
       { a: 86000, r: 81, at: 320, axes: [170, 160, 150], rough: .06, c: [0x9a979e, 0x55525e] }           // Puck
     ],
     from: [-0.747, 0.149, -0.648],                        // about 48° off the Sun: mostly lit, cap toward us
-    storm: 0, cap: 1, cloud: .3, hot: 0, trueLo: [.38, .57, .6], trueHi: [.52, .7, .7],
+    storm: 0, cap: 1, cloud: .3, hot: 0, trueLo: [.2, .42, .45], trueHi: [.28, .52, .53],
     bands: 14, hatch: 150, spot: [0, 0, 1], palette: [0x22606f, 0x377f8e, 0x4f99a6, 0x6db2ba, 0xd6efea],
     ink: 0x0a2430, night: 0x1c2450, warm: 0xffe2b8, rim: 0xf2fbf4, air: 0x93dfe6, light: 0x8fd4dc
   }
@@ -161,7 +162,7 @@ function planetMaterial(p) {
           else if (uFilter < 2.5) f = vec3(.008, .012, .022) * (.5 + lit) + vec3(.62, .74, .9) * hi * (.3 + .7 * lit) + vec3(.3, .34, .4) * exp(-pow(P.y / .012, 2.)) * .35 * lit + vec3(.05, .07, .1) * pow(1. - nv, 4.);   // infrared, as Webb records it: methane leaves a dark disc with bright high clouds and a thin equator line. Raise the exposure for the published look
           else if (uFilter < 3.5) f = heat(.2 + .26 * pow(1. - nv, 2.) + .62 * uHot * smoothstep(-.55, -.95, P.y) + .05 * exp(-P.y * P.y / .02) + (w2 - .5) * .06);   // heat (VLT VISIR): the whole disc glows, brighter at the limb, with a hot south pole; sunlight doesn't matter
           else if (uFilter < 4.5) f = vec3(.26, .25, .36) * (.35 + .65 * lit) * (.72 + .28 * nv) + vec3(.55, .52, .8) * smoothstep(.2, .05, nv) * .6 * smoothstep(-.1, .3, d);   // ultraviolet (Hubble WFPC2): almost featureless, darker toward the edge, a thin bright haze at the limb
-          else if (uFilter < 5.5) f = mix(uT0, uT1, clamp(lv / 4., 0., 1.) * .55) * (.22 + .78 * lit) + vec3(.85, .92, .92) * hi * .55 * lit;   // true colour (Irwin et al. 2024): a pale greenish blue, softer bands than the old Voyager composites
+          else if (uFilter < 5.5) f = (mix(uT0, uT1, clamp(lv / 4., 0., 1.) * .55) * (1. + cap * .18) * (.22 + .78 * lit) + vec3(.85, .92, .92) * max(cirrus, brow) * .55 * lit) * (.78 + .22 * nv);   // true colour (Irwin et al. 2024): a pale greenish blue, softer bands than the old Voyager composites
           else {
             // the stack, Voyager style: three black-and-white frames through three filters (orange, green and violet in 1989),
             // taken 18 minutes apart (the clouds drift, so they fringe) and stacked as red, green and blue, then contrast-stretched.
@@ -332,20 +333,21 @@ function ringMaterial(p) {
     blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     uniforms: {
       uC: { value: p.rings.map(r => r.km / p.km) }, uW: { value: p.rings.map(r => r.w / p.km) }, uA: { value: p.rings.map(r => r.a) },
+      uPen: { value: p.rings.map(r => r.pen || 1) }, uDust: { value: new THREE.Vector2(...(p.dust || [2.1, .12])) },
       uArc: { value: (p.arcs || []).map(([c, h]) => new THREE.Vector2(THREE.MathUtils.degToRad(c), THREE.MathUtils.degToRad(h))) },
       uLs: { value: new THREE.Vector3(0, 1, 0) }, uCol: { value: new THREE.Color(p.ringCol ?? 0xbfdcf2) }, uWarm: { value: new THREE.Color(p.warm) }, uFilter: { value: 0 }
     },
     vertexShader: `varying vec3 vP; varying float vD;
       void main() { vP = position; vec4 mv = modelViewMatrix * vec4(position, 1.); vD = length(mv.xyz); gl_Position = projectionMatrix * mv; gl_Position.z = min(gl_Position.z, gl_Position.w * .99999); }`,
-    fragmentShader: `uniform float uC[${n}], uW[${n}], uA[${n}]; ${m ? `uniform vec2 uArc[${m}];` : ''} uniform vec3 uLs, uCol, uWarm; uniform float uFilter; varying vec3 vP; varying float vD; ${NOISE}
+    fragmentShader: `uniform float uC[${n}], uW[${n}], uA[${n}], uPen[${n}]; uniform vec2 uDust; ${m ? `uniform vec2 uArc[${m}];` : ''} uniform vec3 uLs, uCol, uWarm; uniform float uFilter; varying vec3 vP; varying float vD; ${NOISE}
       void main() {
         float r = length(vP.xz), th = atan(vP.z, vP.x); if (th < 0.) th += 6.28318531;
         float aa = max(fwidth(r), 1e-5), v = 0., arc = 0., occ = 0.;
         float dust = fbm(vec3(vP.x, 0., vP.z) * 22. + 3.), pen = fbm(vec3(cos(th) * 9., r * 3., sin(th) * 9.) + 4.);
         for (int i = 0; i < ${n}; i++) {
-          float hw = max(uW[i] * .5, aa * .75);
-          float cov = 1. - smoothstep(hw - aa * .6 - uW[i] * .12, hw + aa * .6, abs(r - uC[i]));
-          v += uA[i] * cov * (uW[i] > .02 ? .2 + 2.1 * dust * dust : .62 + .8 * smoothstep(.3, .62, pen));   // wide rings are dust, narrow ones a broken pen line
+          float hw = max(uW[i] * .5, aa * .75 * uPen[i]);
+          float cov = 1. - smoothstep(hw - aa * .6 - uW[i] * uDust.y, hw + aa * .6, abs(r - uC[i]));
+          v += uA[i] * cov * (uW[i] > .02 ? .2 + uDust.x * dust * dust : .62 + .8 * smoothstep(.3, .62, pen));   // wide rings are dust, narrow ones a broken pen line
           occ = max(occ, cov * (uW[i] > .02 ? .18 + .3 * dust : .85));   // how much each ring hides what's behind it (used in shadow)
         }
         ${m ? `float dr = abs(r - uC[${n - 1}]), ha = max(uW[${n - 1}] * .5, aa * 1.9), onRing = 1. - smoothstep(ha - aa * .6, ha + aa * .6, dr), halo = exp(-pow(dr / (aa * 6.), 2.));
