@@ -54,3 +54,17 @@ Capture and compare:
     python3 tools/diff.py "shots/before/view=front_t=6.png" "shots/after/view=front_t=6.png" --out diff.png
 
 The checking methods are adapted from Ponlai (github.com/HuberyLL/ponlai, MIT).
+
+---
+
+## Credits
+
+Saucer stands on these open-source libraries and open data. Thank you to everyone who made them.
+
+- **[Three.js](https://threejs.org)** r186: 3D rendering. MIT License. Loaded from jsDelivr.
+- **[lil-gui](https://lil-gui.georgealways.com)** 0.19: the developer settings panel. MIT License. Loaded from jsDelivr.
+- **[Theatre.js](https://www.theatrejs.com)** 0.7.2 by Aria Minaei and contributors: cinematic timelines. `@theatre/core` and `@theatre/dataverse` are Apache-2.0; the `@theatre/studio` timeline editor (developer only, opened with `?studio`) is AGPL-3.0. The copies in `vendor/` come with their license texts and a link to their source code (see `vendor/README.md`).
+- **[HYG Database](https://codeberg.org/astronexus/hyg)** v4.4 by David Nash: real star positions and colours. CC BY-SA 4.0; see `assets/CREDITS.md`. Also credited in the game.
+- **[Ponlai](https://github.com/HuberyLL/ponlai)**: the visual testing methods. MIT License.
+
+Made by Nejat Ozalp, built with [Claude Code](https://claude.com/claude-code).
