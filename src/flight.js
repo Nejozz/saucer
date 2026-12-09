@@ -442,7 +442,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   const tc = new THREE.Vector3(), pu = new THREE.Vector3(), ps = new THREE.Vector3(), aim = new THREE.Vector3(), up = new THREE.Vector3();
   const fwd = new THREE.Vector3(), q = new THREE.Quaternion(), m = new THREE.Matrix4(), ORIGIN = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const AX = { x: new THREE.Vector3(1, 0, 0), y: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1) };
-  const boost = () => (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 3.2 : 1);
+  const boost = () => (keys.has('ShiftLeft') || keys.has('ShiftRight') ? 4 : 1);
   const faceQ = new THREE.Quaternion();
   const axis = (a, b) => (keys.has(a) ? 1 : 0) - (keys.has(b) ? 1 : 0);
   const facing = (pos, roll, out, liftK = 1, horizon = 0) => {
@@ -500,7 +500,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
       S.speed += axis('KeyW', 'KeyS') * dt * 1.5;
       if (!keys.has('KeyW') && !keys.has('KeyS')) S.speed *= Math.exp(-dt * 0.9);
       S.speed = THREE.MathUtils.clamp(S.speed, -0.5, 1);
-      const v = S.speed * Math.max(0.1, p.length() - MIN) * 0.06 * boost();   // about 45 s from Triton's distance on plain thrust
+      const v = S.speed * Math.max(0.1, p.length() - MIN) * 0.025 * boost();   // the planet grows ~2.5%/s on full thrust: slow, so it reads as enormous (Nejat, 2026-12-09; was .06)
       p.addScaledVector(fwd.set(0, 0, -1).applyQuaternion(Q), v * dt);
       if (p.length() < MIN + 0.006 && S.speed * fwd.dot(p) < 0) api.onFloor?.();   // pushing down at the floor
     }

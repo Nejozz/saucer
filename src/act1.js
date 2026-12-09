@@ -747,8 +747,8 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     // coming in: the planet grows out of the dark
     t0 = S.t;
     yield until(() => {
-      const k = S.jumpSkip ? 1 : Math.min(1, (S.t - t0) / 2.2), e = 1 - Math.pow(1 - k, 3);
-      vistas.place(40 + (5 - 40) * e);
+      const k = S.jumpSkip ? 1 : Math.min(1, (S.t - t0) / 5), e = 1 - Math.pow(1 - k, 3);
+      vistas.place(40 + (14 - 40) * e);                // stops far out: the planet should feel enormous, not close
       return k >= 1;
     });
     yield say('hubert', `${au.toFixed(1)} AU. Light needs ${hours.toFixed(1)} hours for that. We took six seconds.`);
