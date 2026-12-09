@@ -162,7 +162,7 @@ Konuşulacak açık sorular:
 
 **Sıra:** (1) kodu çok gezegenli yapmak ve Uranüs'ü çizmek (test: `?vista=uranus`, EXPLORE), (2) harita ve sıçrama, (3) Uranüs'ün tarayıcı paneli ve Botch'un isimleri.
 
-**Durum (9 Aralık 2026):** (1) ve (2) yapıldı. Harita: MAP düğmesi / J ya da Botch'un masa ekranı. Sıçrama şimdilik yalnızca EXPLORE'da. Kalan: kabine düşen güneş ışığının uzaklığa göre değişmesi, STORY'de sıçramayı senaryonun açması, (3).
+**Durum (9 Aralık 2026):** (1) ve (2) yapıldı. Harita: MAP düğmesi / J ya da Botch'un masa ekranı. Sıçrama şimdilik yalnızca EXPLORE'da. Kabine düşen güneş ışığı da uzaklığa göre değişiyor. Kalan: STORY'de sıçramayı senaryonun açması, (3).
 
 **Uranüs:** 98° yan yatmış; soluk camgöbeği, çok silik bantlar; kuzey kutbu yazda, parlak pus başlığı; 13 ince koyu halka (Epsilon en parlak); Miranda, Ariel, Umbriel, Titania, Oberon, Puck. Botch'un isimleri sonra (şimdilik geçici).
 

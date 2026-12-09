@@ -27,7 +27,7 @@ export const PLANETS = {
   neptune: {
     tilt: 0.49,
     // real sizes and distances (km), scaled by Neptune's radius. Positions round the orbit are fixed, chosen for the view.
-    label: 'NEPTUNE', km: 24622,
+    label: 'NEPTUNE', km: 24622, au: 30.07,
     // real ring radii and widths (km; NASA NSSDC, PDS Ring-Moon Systems). Brightness is art: the real rings are almost invisible.
     rings: [{ km: 41900, w: 2000, a: .05 }, { km: 53200, w: 113, a: .42 }, { km: 55200, w: 4000, a: .024 }, { km: 57200, w: 100, a: .2 }, { km: 62933, w: 35, a: .55 }],   // Galle, Le Verrier, Lassell, Arago, Adams
     arcs: [[211, 5], [224, 1.8], [229, .7], [236, 2], [243.3, .6]],   // Adams ring: Fraternité, Égalité 1 and 2, Liberté, Courage, inside 45°, just behind Galatea
@@ -48,7 +48,7 @@ export const PLANETS = {
   // Uranus rolls round the Sun on its side (axis 97.8°). In 2026 its north pole is about 18° from the Sun: a bright polar
   // cap, faint bands, almost no storms (Hubble and Webb, 2022-2025). The arrival side shows the cap and the rings open.
   uranus: {
-    label: 'URANUS', km: 25559,
+    label: 'URANUS', km: 25559, au: 19.19,
     pole: [-0.309, 0.194, -0.931],                        // the north pole in the system frame (tilt and yaw are worked out below)
     // real ring radii and widths (km; Voyager 2, PDS). They are narrow and dark; brightness is art. ζ and the outer dusty ν, μ are wide washes.
     rings: [{ km: 39600, w: 3500, a: .012 }, { km: 41837, w: 1.5, a: .09 }, { km: 42234, w: 2, a: .09 }, { km: 42571, w: 2.5, a: .1 }, { km: 44718, w: 7, a: .13 },
@@ -65,9 +65,10 @@ export const PLANETS = {
       { a: 86000, r: 81, at: 320, axes: [170, 160, 150], rough: .06, c: [0x9a979e, 0x55525e] }           // Puck
     ],
     from: [-0.747, 0.149, -0.648],                        // about 48° off the Sun: mostly lit, cap toward us
-    storm: 0, cap: 1, cloud: .3, hot: 0, trueLo: [.2, .42, .45], trueHi: [.28, .52, .53],
-    bands: 14, hatch: 150, spot: [0, 0, 1], palette: [0x22606f, 0x377f8e, 0x4f99a6, 0x6db2ba, 0xd6efea],
-    ink: 0x0a2430, night: 0x1c2450, warm: 0xffe2b8, rim: 0xf2fbf4, air: 0x93dfe6, light: 0x8fd4dc
+    storm: 0, cap: .7, cloud: .3, hot: 0, trueLo: [.2, .42, .45], trueHi: [.28, .52, .53],
+    bands: 14, hatch: 150, spot: [0, 0, 1], palette: [0x22606f, 0x377f8e, 0x438c99, 0x5fa3ad, 0x9fd0d0],
+    ink: 0x0a2430, night: 0x1c2450, warm: 0xffe2b8, rim: 0xa9d6d6, air: 0x4f8f99,   // toned down (Nejat: too bright)
+    light: 0x8fd4dc
   }
 };
 // a planet with a `pole` gets its axis tilt (about z) and a turn about y that puts the pole there
@@ -469,7 +470,7 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
       }
     }
   }
-  let cur = null, curName = null, glare = 0;
+  let cur = null, curName = null, glare = 0, sunVis = 1;
   const pos = new THREE.Vector3(0, 0, 3), quat = new THREE.Quaternion(), inv = new THREE.Quaternion();
   const eye = new THREE.Vector3(), view = new THREE.Vector3();   // eye: how far a long lens pulls the viewpoint back from the ship
   const L0 = new THREE.Vector3(), L = new THREE.Vector3(), T = new THREE.Vector3(), C = new THREE.Vector3(), V = new THREE.Vector3();
@@ -496,6 +497,7 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
     // how close the Sun is to the planet's edge: 1 right on the limb, 0 clear of it or fully hidden
     const edge = Math.acos(THREE.MathUtils.clamp(L.dot(T), -1, 1)) - Math.asin(Math.min(1, 1 / d));
     glare = edge > -0.014 ? Math.exp(-((edge / 0.085) ** 2)) : 0;
+    sunVis = THREE.MathUtils.smoothstep(edge, -0.012, 0.012);   // 0 when the planet hides the Sun (the cabin's sunlight goes out)
     air.material.uniforms.uGlare.value = glare;
     body.material.uniforms.uDetail.value = Math.max(zoomDetail, lens > 1 ? 1 : 1 - THREE.MathUtils.smoothstep(d, 1.16, 2.1));
     const near = THREE.MathUtils.clamp(2.6 / d, 0, 1);
@@ -622,6 +624,9 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
     get label() { return cur?.label || 'NEPTUNE'; },
     get dist() { return pos.length(); },
     get glare() { return glare; },
+    get sunDir() { return L; },                         // toward the Sun, in the cabin's frame
+    get sunVis() { return sunVis; },
+    get au() { return cur?.au || 30.07; },
     planetWorld() { return T.clone().multiplyScalar(RENDER); },
     update(dt) {
       if (cur) applyPose();

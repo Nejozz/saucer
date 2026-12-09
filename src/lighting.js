@@ -84,13 +84,24 @@ export function makeLighting(scene, ship, space) {
   const L = {
     cabin, front, cabinFill, fillK: FILL, bounce, planetSky, screens, screenLights, sun,
     hubert: ship.hubert,
-    levels: { hubert: 6, sunAt1AU: 2.5 },
+    levels: { hubert: 6, sunAt1AU: 2.5, eye: 360 },
     sunAU: 173,
     setSunDistance(au) {
       L.sunAU = au;
       sun.intensity = L.levels.sunAt1AU / (au * au);
       sun.castShadow = sun.intensity > 0.02;
       space.setSunDistance(au);
+    },
+    // At a planet the Sun shines in through the windows from where it really is, by inverse square of the distance.
+    // Eyes adapt out here, so the whole curve is lifted by `levels.eye` (at Neptune, 30 AU, it would be almost nothing).
+    // dir = toward the Sun in the cabin's frame (vistas.sunDir), vis = 0 behind the planet; dir null = back to deep space.
+    atPlanet: false,
+    planetSun(dir, au, vis = 1) {
+      if (!dir) { if (L.atPlanet) { L.atPlanet = false; sun.position.copy(space.sunDir).multiplyScalar(20); L.setSunDistance(L.sunAU); } return; }
+      L.atPlanet = true;
+      sun.position.copy(dir).multiplyScalar(20);
+      sun.intensity = L.levels.sunAt1AU * L.levels.eye / (au * au) * vis;
+      sun.castShadow = sun.intensity > 0.02;
     },
     // ALARM: Hubert takes over the room. Everything else dims, the wall bounce turns red,
     // and his ring pulses like a siren. Other moods only tint the room.
@@ -126,7 +137,7 @@ export function makeLighting(scene, ship, space) {
       scene.environmentIntensity = p.env || 0;
       cabin.intensity = p.cabin; front.intensity = p.front ?? p.cabin; cabinFill.intensity = p.cabin * FILL; bounce.intensity = p.bounce; screens.intensity = p.screens;
       L.levels.hubert = p.hubert; ship.hubert.setGlow(p.hubert);
-      L.levels.sunAt1AU = p.sunAt1AU; L.setSunDistance(L.sunAU);
+      L.levels.sunAt1AU = p.sunAt1AU; if (!L.atPlanet) L.setSunDistance(L.sunAU);
       if (L.alarm) L.setAlarm(true);
     }
   };

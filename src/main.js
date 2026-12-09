@@ -265,6 +265,7 @@ fl.add(lights.bounce, 'intensity', 0, 1, 0.005).name('wall bounce');
 fl.add(lights.levels, 'hubert', 0, 12, 0.05).name('Hubert glow').onChange(v => ship.hubert.setGlow(v));
 fl.add(lights.screens, 'intensity', 0, 10, 0.05).name('screen glow');
 fl.add(lights.levels, 'sunAt1AU', 0, 20, 0.1).name('Sun strength at 1 AU').onChange(() => lights.setSunDistance(lights.sunAU));
+fl.add(lights.levels, 'eye', 0, 2000, 10).name('Sun at planets (eye adapts)');
 fl.add(lights.planetSky, 'intensity', 0, 3, 0.05).name('planet sky (0 in space)');
 fl.add(scene, 'environmentIntensity', 0, 2, 0.05).name('ambient reflections (real look)');
 fl.add(COMICBOOK.floor, 'value', 0, 0.6, 0.01).name('unlit darkness (comic book)');
@@ -469,6 +470,7 @@ function step(dt) {
   lights.update(t);
   space.update(t, dt);
   vistas.update(dt);
+  lights.planetSun(vistas.on ? vistas.sunDir : null, vistas.au, vistas.sunVis);
   crew.update(t, dt);
   act1.update(dt);
 }

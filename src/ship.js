@@ -180,7 +180,7 @@ export function buildShip() {
   const W0 = Math.PI - GAP / 2, W1 = Math.PI + GAP / 2;
 
   // ---------- floor ----------
-  add(tileUV(new THREE.CircleGeometry(R, 96), 2 * R, 2 * R, 1.0), toon(PAL.floor)).rotation.x = -Math.PI / 2;
+  caster(add(tileUV(new THREE.CircleGeometry(R, 96), 2 * R, 2 * R, 1.0), toon(PAL.floor))).rotation.x = -Math.PI / 2;   // casts: no sunlight up through the floor
   // the cockpit platform: a 10 cm oval step under the seats and the whole console (see CK below)
   {
     const PZ = -1.2, PA = 4.15, PB = 1.95;                 // centre z, half-width, half-depth
@@ -316,7 +316,8 @@ export function buildShip() {
     }
     g.setIndex(faces.flat());
     const shellMesh = dynamic(add(g, toon(PAL.wall, { kind: 'wallplate' })));
-    shellMesh.userData.noShadow = true;   // the cabin light grazes the curve (shadow acne); the shell needs no shadows
+    shellMesh.userData.noShadow = true;   // the cabin light grazes the curve (shadow acne); the shell receives no shadows
+    caster(shellMesh);                    // but it casts them: at a planet the Sun comes in only through the windows
     // A sculpted bezel round every opening: a soft rounded rim that rises out of the wall and rolls
     // into the glass, with a dark inner edge (swept along the opening, following the shell's curve).
     const SEC = [[-0.012, 0.0], [-0.012, 0.025], [0.0, 0.05], [0.025, 0.066], [0.055, 0.06], [0.08, 0.04], [0.1, 0.015], [0.11, 0.0]];
