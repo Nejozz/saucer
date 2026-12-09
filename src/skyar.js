@@ -158,6 +158,13 @@ export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'ne
   }
   setHome(home);
 
+  // what the crew calls another planet: its real name once scanned, Botch's once they've been there (sysmap.js keeps the list)
+  function crewName(n) {
+    const p = scan.planet?.(n);
+    if (p?.scanned) return p.real;
+    let been = false; try { been = (JSON.parse(localStorage.getItem('saucer.places.v1') || '{}').seen || []).includes(n); } catch { /* private window */ }
+    return p && been ? p.nick : 'PLANET';
+  }
   const inv = new THREE.Quaternion(), d = new THREE.Vector3(), q = new THREE.Vector3(), camQ = new THREE.Quaternion();
   const R = 470;
   let lastText = -1, count = -1;
@@ -165,7 +172,7 @@ export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'ne
     if (t.kind === 'sun') { t.pos.copy(vistas.sunNow).multiplyScalar(R); t.name = 'SOL'; t.sub = 'STAR · 4 SMALL PLANETS CLOSE IN'; }
     else if (t.kind === 'planet') {
       t.pos.copy(t.p.dir).applyQuaternion(inv).multiplyScalar(R);
-      t.name = 'PLANET'; t.sub = `${t.p.au.toFixed(1)} AU`;
+      t.name = crewName(t.p.name); t.sub = `${t.p.au.toFixed(1)} AU`;
     } else if (t.kind === 'home') {
       t.pos.copy(vistas.planetWorld());
       const seen = scan.bodies()[0].seen;
