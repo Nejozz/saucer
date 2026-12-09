@@ -4,6 +4,7 @@
 // show('neptune') turns the sky (Sun and stars together) so the Sun lights the planet from the side.
 import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { makeRingFly } from './ringfly.js';
 
 const NOISE = `
   float h3(vec3 p) { p = fract(p * .3183099 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -489,6 +490,7 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
   const ghosts = [[1.45, 3.5], [1.85, 6.5], [2.4, 11]].map(([k, size]) => ({ k, size, s: spr(rt) }));
 
   const moonG = new THREE.Group(); moonG.visible = false; turn.add(moonG);
+  const ringFly = makeRingFly({ turn });                  // ice and dust past the windows in the ring plane
   let moons = [], labels = true, flareD = 30, lens = 1, zoomDetail = 0, filter = 0, burstHide = false;   // lens: how much the camera is zoomed in on the planet
   const labelMaps = new Map(), labelFor = (s) => { if (!labelMaps.has(s)) labelMaps.set(s, moonLabel(s)); return labelMaps.get(s); };
   let ring = null;
@@ -691,12 +693,14 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
     get label() { return cur?.label || 'NEPTUNE'; },
     get dist() { return pos.length(); },
     get glare() { return glare; },
+    get inRing() { return ringFly.k; },                 // 0..1: how deep in the ring the ship is
     get sunDir() { return L; },                         // toward the Sun, in the cabin's frame
     get sunVis() { return sunVis; },
     get au() { return cur?.au || 30.07; },
     planetWorld() { return T.clone().multiplyScalar(RENDER); },
     update(dt) {
       if (cur) applyPose();
+      ringFly.update(dt, { cur, pos, L, sunVis, pixelRatio: renderer.getPixelRatio() });
     }
   };
   return api;
