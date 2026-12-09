@@ -635,9 +635,9 @@ export function buildShip() {
       g.fillStyle = i > 40 ? '#ffb35c' : '#7fe9ff'; g.globalAlpha = 0.85;
       g.beginPath(); g.roundRect(200 + i * 16, h - 18 - v * (h - 50), 10, v * (h - 50), 4); g.fill();
     }
-    g.globalAlpha = 1; UI.label(g, 16, h - 22, 'CHARGE 61%', '#d8eef6', 22);
+    g.globalAlpha = 1; UI.label(g, 16, h - 22, `CHARGE ${screens.charge ?? 61}%`, '#d8eef6', 22);   // screens.charge: the jump fills it
   });
-  deskScreen(Math.PI - D(44), Math.PI - D(7), (g, w, h, t) => {          // Botch's side: trajectory plot
+  screens.traj = deskScreen(Math.PI - D(44), Math.PI - D(7), (g, w, h, t) => {          // Botch's side: trajectory plot (at a planet: his system map, sysmap.js)
     UI.bg(g, w, h, '#0d0f1e', '#06060c'); UI.chip(g, 16, 14, 'TRAJECTORY', '#c9a7ff');
     g.strokeStyle = 'rgba(201,167,255,.25)'; g.lineWidth = 1;
     for (let x = 200; x < w - 20; x += 60) { g.beginPath(); g.moveTo(x, 20); g.lineTo(x, h - 20); g.stroke(); }
@@ -648,6 +648,7 @@ export function buildShip() {
     g.fillStyle = '#ffd36b'; g.beginPath(); g.arc(px, py, 7, 0, 7); g.fill();
     UI.label(g, 16, h - 22, 'ETA SOL  1.00 LD', '#d8eef6', 22);
   });
+  dynamic(screens.traj.mesh); clickables.push(screens.traj.mesh);   // click: Botch's system map (in flight)
   { let last = -1; updaters.push(t => { if (t - last < 0.2) return; last = t; for (const d of deskScreens) { d.draw(d.ctx, d.canvas.width, d.canvas.height, t); d.tex.needsUpdate = true; } }); }
 
   // The yoke: Botch drives (a ship's yokeWheel cut down to two grips, on a column from the console)

@@ -179,6 +179,7 @@ export function makeScanner({ vistas, camera, audio }) {
     bodies() { const c = cat(); return [c.planet, ...c.moons].map((d, k) => ({ real: d.real, name: d.name, seen: has(k - 1) })); },   // this planet first (index -1)
     applyNames() { cat().moons.forEach((m, i) => { if (has(i) && i < vistas.moonCount) vistas.setMoonName(i, m.real); }); },   // after a planet is (re)built
     label(i) { return has(i) ? cat().moons[i].real : `MOON ${i + 1}/${vistas.moonCount}`; },
+    planet(name) { const c = CATALOG[name]; return c && { nick: c.planet.name, real: c.planet.real, scanned: seen.has(name === 'neptune' ? -1 : `${name}:-1`) }; },   // for Botch's system map
     hide,
     get scanning() { return !!job; },
     get isOpen() { return open; },

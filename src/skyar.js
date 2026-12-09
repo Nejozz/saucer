@@ -12,17 +12,19 @@ const ROWS = [0, 1, -1, 2, -2];
 const THIN = (px, wt = 200) => `${wt} ${px}px "Helvetica Neue", "Avenir Next", "Segoe UI", sans-serif`;
 
 // mean longitude at J2000 (deg), daily motion (deg/day), distance (AU)
-const ORBITS = {
+export const ORBITS = {
   mercury: [252.25, 4.09233, 0.387], venus: [181.98, 1.60213, 0.723], earth: [100.46, 0.98561, 1], mars: [355.43, 0.52403, 1.524],
   jupiter: [34.40, 0.08309, 5.203], saturn: [49.94, 0.03346, 9.537], uranus: [313.23, 0.01173, 19.19], neptune: [304.88, 0.005981, 30.07]
 };
 const INNER = ['mercury', 'venus', 'earth', 'mars'];          // within 2° of the Sun from out here: dots, not labels
 const OUTER = ['jupiter', 'saturn', 'uranus', 'neptune'];   // minus the one we're at
 
-function helio(name, days) {
+export function helio(name, days) {
   const [L0, n, a] = ORBITS[name], L = THREE.MathUtils.degToRad(L0 + n * days);
   return new THREE.Vector3(Math.cos(L) * a, Math.sin(L) * a, 0);   // ecliptic: x to the equinox, z to ecliptic north
 }
+
+export const SKY_DAYS = (Date.UTC(2026, 10, 24) - Date.UTC(2000, 0, 1, 12)) / 864e5;   // the sky's date: 24 Nov 2026
 
 export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'neptune' }) {
   // the front window's outline, in ship space: the arrows sit on its frame as you see it from where you stand
@@ -77,7 +79,7 @@ export function makeSkyAR({ vistas, camera, space, scene, scan, ship, home = 'ne
   try { on = localStorage.getItem(SAVE) !== '0'; } catch { /* private window */ }
 
   // ---------- where the planets are, seen from here, in the system frame (the Sun at space.sunDir) ----------
-  const days = (Date.UTC(2026, 10, 24) - Date.UTC(2000, 0, 1, 12)) / 864e5;
+  const days = SKY_DAYS;
   const S = space.sunDir.clone().normalize();
   const N = space.skyDir(18, 66.5607); N.addScaledVector(S, -N.dot(S)).normalize();   // the ecliptic pole, square to the Sun
   const W = new THREE.Vector3().crossVectors(N, S);

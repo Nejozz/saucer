@@ -23,7 +23,7 @@ const HATCH = `
     return max(l0, l1 * smoothstep(.2, .9, b));
   }`;
 
-const PLANETS = {
+export const PLANETS = {
   neptune: {
     tilt: 0.49,
     // real sizes and distances (km), scaled by Neptune's radius. Positions round the orbit are fixed, chosen for the view.

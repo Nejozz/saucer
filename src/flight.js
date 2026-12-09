@@ -12,7 +12,7 @@ const FILTER_ORDER = [0, 5, 1, 2, 3, 4, 6];          // the strip and keys 1-7: 
 
 // The bottom toolbar: [id, label, key, tooltip]; '|' is a divider. Keys are only shortcuts, shown small in the corner.
 const TOOLS = [
-  ['yoke', 'YOKE', 'T', 'Botch takes the yoke / lets go'], ['orbit', 'ORBIT', 'O', 'Circle the planet / fly free'], '|',
+  ['yoke', 'YOKE', 'T', 'Botch takes the yoke / lets go'], ['orbit', 'ORBIT', 'O', 'Circle the planet / fly free'], ['map', 'MAP', 'J', "Botch's system map: jump to another planet"], '|',
   ['camera', 'CAMERA', 'F', "André's camera"], ['scan', 'SCAN', 'U', 'Scan what the ship faces'], '|',
   ['out', 'OUTSIDE', 'V', 'Outside view / cockpit'], ['ar', 'AR', 'I', 'Labels on the glass']
 ];
@@ -20,6 +20,7 @@ const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICON = {
   yoke: svg('<path d="M4 8v3a8 5 0 0 0 16 0V8"/><path d="M4 8h3M17 8h3M12 16v5M9 21h6"/>'),
   orbit: svg('<ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-20 12 12)"/><circle cx="12" cy="12" r="3.5"/><circle cx="20.5" cy="9" r="1.2" fill="currentColor"/>'),
+  map: svg('<circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="9.5"/><circle cx="17.4" cy="10.4" r="1.4" fill="currentColor"/><circle cx="5" cy="17" r="1.6" fill="currentColor"/>'),
   camera: svg('<rect x="3" y="7" width="18" height="12" rx="2.5"/><path d="M8.5 7l1.5-2.5h4L15.5 7"/><circle cx="12" cy="13" r="3.5"/>'),
   scan: svg('<path d="M4 9V5h4M16 5h4v4M20 15v4h-4M8 19H4v-4"/><path d="M7 12h10"/>'),
   out: svg('<ellipse cx="12" cy="14" rx="10" ry="3.5"/><path d="M7 12.5a5 4.5 0 0 1 10 0"/><path d="M5 19l-1.5 2M19 19l1.5 2"/>'),
@@ -80,6 +81,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     if (S.pilot && e.code === 'KeyY') facePlanet();
     if (S.pilot && e.code === 'KeyO' && !S.photo) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); hints.show(S.mode, HINTS[S.mode]); legend(); }
     if (e.code === 'KeyF') setPhoto(!S.photo);
+    if (e.code === 'KeyJ' && !S.photo) api.onMap?.();
     if (e.code === 'KeyH' && S.photo && !S.outside) { S.cabin = !S.cabin; syncCabin(); }
   });
   addEventListener('keyup', e => keys.delete(e.code));
@@ -139,7 +141,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   .fl-lens button { flex: 1 1 0; min-width: 0; font: 700 10px ui-monospace, Menlo, monospace; padding: 4px 0; color: #cfe6ff; background: transparent; border: 1px solid #5fb7ff55; border-radius: 3px; cursor: pointer; }
   .fl-lens button:hover { border-color: #8fdcff; } .fl-lens button.on { color: #15121c; background: #ffd36b; border-color: #ffd36b; }
   html.photo-on .fl-frame { display: block; } html.photo-on .fl-modes { display: none !important; }
-  .fl-modes { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); display: none; gap: 3px; padding: 4px; max-width: calc(100vw - 32px); box-sizing: border-box; flex-wrap: wrap; justify-content: center;
+  .fl-modes { position: absolute; left: 50%; bottom: 66px; transform: translateX(-50%); width: max-content; display: none; gap: 3px; padding: 4px; max-width: calc(100vw - 32px); box-sizing: border-box; flex-wrap: wrap; justify-content: center;
     background: rgba(6,9,16,.86); border: 1px solid #5fb7ff44; border-radius: 10px; pointer-events: auto; }
   .fl-modes button { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; width: 66px; padding: 7px 0 6px; cursor: pointer; color: #cfe6ff; background: transparent;
     border: 1px solid transparent; border-radius: 7px; font: 700 9px ui-monospace, Menlo, monospace; letter-spacing: .1em; }
@@ -197,6 +199,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     if (m === 'camera') { setPhoto(true); return; }   // setPhoto clicks itself
     audio.click();
     if (m === 'out') { setOutside(!S.outside); return; }
+    if (m === 'map') { api.onMap?.(); return; }
     if (m === 'ar') { ar.toggle(); modes(); return; }
     if (m === 'scan') { scan.toggle(); modes(); return; }
     if (m === 'orbit') { if (S.pilot) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); hints.show(S.mode, HINTS[S.mode]); legend(); } return; }
@@ -560,7 +563,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   const api = {
     get on() { return S.on; }, get outside() { return S.outside; }, get pilot() { return S.pilot; }, get photo() { return S.photo; }, get fov() { return S.fov === null ? (S.outside ? OUT_FOV : null) : THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(S.fov) / 2) / S.compL)); },
     get shots() { return S.shots; }, get touched() { return S.touched; }, get mode() { return S.mode; },
-    onShot: null, onPilot: null, onFloor: null,
+    onShot: null, onPilot: null, onFloor: null, onMap: null,
     start(mode = 'fly') {
       S.on = true; S.pilot = false; S.speed = 0; S.touched = false; S.assist = null; S.pending = false;
       S.aimP = S.aimY = S.faceK = S.faceT = S.hK = S.ease = 0; S.turnTo = false; walker.pitchMax = 1.55;   // free to look straight down at the planet

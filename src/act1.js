@@ -11,6 +11,9 @@ import { makeAudio } from './audio.js';
 import { makeDrama } from './drama.js';
 import { makeHologram } from './hologram.js';
 import { makeFlight } from './flight.js';
+import { makeSysMap } from './sysmap.js';
+import { PLANETS } from './planets.js';
+import { ORBITS } from './skyar.js';
 
 const NAMES = { andre: 'ANDRÉ', botch: 'BOTCH', hubert: 'HUBERT', record: 'THE RECORD', translator: 'GIBBERISH-TO-GIST 3000', sultan: 'SULTAN ALPTEKIN · TRANSLATED', vizier: 'GRAND VIZIER CEVDET · TRANSLATED' };
 const PROBE_FROM = new THREE.Vector3(-22, 5, -48);   // where Voyager comes from: in view through the front window
@@ -81,6 +84,7 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     if (moved > 6) return;
     if (flight.photo) return;                     // clicks don't skip lines behind the camera
     const name = pick(e);
+    if (S.jumpTh) { S.jumpSkip = true; return; }   // a click skips the jump
     if (name) onClick(name); else S.skip = true;
   });
   addEventListener('keydown', e => {
@@ -693,6 +697,8 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
   function setNeptune(d, storm, mode, planet = 'neptune') {
     drama.off();
     vistas.show(planet); vistas.place(d); vistas.storm(storm, true);
+    space.sun.scale.setScalar(ORBITS.neptune[2] / ORBITS[planet][2]);   // the Sun as drawn at Neptune, bigger the closer in we are
+    sysmap.visit(planet);
     walker.goTo(...CAMS.nep, 0.01);
     look('andre', OUTSIDE).act(); look('botch', OUTSIDE).act();
     flight.start(mode);
@@ -704,6 +710,50 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
   };
   flight.onPilot = () => { walker.goTo(...CAMS.nep, 0.01); if (!S.line && !S.freeFly) showLine({ who: 'botch', text: 'Engineer *and* pilot. Watch this.', dur: 2.2 }); };
   flight.onShot = (s) => { if (s.eclipse > 0.55) S.eclipseShot = s; };   // the Sun on his edge: the shot Botch asked for
+
+  // ---------- Botch's system map and the jump (sysmap.js; roadmap item 5) ----------
+  // Botch is the pilot, so the map is on his desk screen and the jump is his. EXPLORE jumps freely; the story will open jumps itself.
+  const sysmap = makeSysMap({ scan: flight.scan, audio, ready: Object.keys(PLANETS), canJump: () => S.freeFly && !S.jumpTh, onJump: to => { S.jumpTh = run(jumpTo(to)); } });
+  const openMap = () => { if (flight.on && !flight.photo && !S.jumpTh) { audio.click(); sysmap.open(vistas.name); } };
+  flight.onMap = openMap;
+  { const traj = ship.screens.traj, plot = traj.draw;
+    traj.draw = (g, w, h, t) => (vistas.on ? sysmap.drawMini(g, w, h, t, vistas.name) : plot(g, w, h, t));   // a planet: the trajectory plot becomes his map
+    traj.mesh.userData.click = openMap;
+    traj.mesh.userData.hint = () => (flight.on && !flight.photo && !S.jumpTh ? 'BOTCH · SYSTEM MAP' : null); }
+  const LIGHT_S = 499;                                // seconds light takes for one AU
+  function* jumpTo(to) {
+    const from = vistas.name, au = sysmap.au(from, to), hours = au * LIGHT_S / 3600;
+    S.jumpSkip = false;
+    yield act(() => { flight.setPhoto(false); flight.setOutside(false); flight.scan.hide(); flight.takeControls(); walker.goTo(...CAMS.nep, 0.8); crew.botch.excited(4); });
+    yield say('botch', 'Hold on to something.', { dur: 1.4 });
+    // the fold drive charges on André's desk, then Botch hits HOP
+    let t0 = S.t;
+    yield until(() => { const k = Math.min(1, (S.t - t0) / 1.3); ship.screens.charge = Math.round(61 + 39 * k); return k >= 1 || S.jumpSkip; });
+    yield act(() => { ship.hop.press(1); audio.whump(); S.fovKick = 1; S.shake = 0.5; crew.andre.shocked(2); });
+    t0 = S.t; let swapped = false;
+    const swap = () => {                              // at the brightest moment: we're somewhere else
+      swapped = true; S.flash = 1;
+      setNeptune(40, 1, 'fly', to); flight.takeControls();
+    };
+    yield until(() => {
+      const k = Math.min(1, (S.t - t0) / 1.6);
+      S.warp = Math.sin(Math.PI * k); space.state.speed = 14 + 600 * S.warp;
+      if (k > 0.4) ship.hop.press(1 - (k - 0.4) / 0.6);
+      flicker((S.t * 23 % 1) > 0.5 ? 0.3 : 1);
+      if (!swapped && (k >= 0.5 || S.jumpSkip)) swap();
+      return k >= 1 || S.jumpSkip;
+    });
+    yield act(() => { S.warp = 0; space.state.speed = 14; ship.hop.press(0); flicker(1); ship.screens.charge = null; });
+    // coming in: the planet grows out of the dark
+    t0 = S.t;
+    yield until(() => {
+      const k = S.jumpSkip ? 1 : Math.min(1, (S.t - t0) / 2.2), e = 1 - Math.pow(1 - k, 3);
+      vistas.place(40 + (5 - 40) * e);
+      return k >= 1;
+    });
+    yield say('hubert', `${au.toFixed(1)} AU. Light needs ${hours.toFixed(1)} hours for that. We took six seconds.`);
+  }
+  addEventListener('keydown', e => { if (S.jumpTh && (e.code === 'Space' || e.code === 'Escape')) { S.jumpSkip = true; e.stopImmediatePropagation(); } }, true);
 
   const autopilotLine = () => { if (!S.line) showLine({ who: 'hubert', text: 'Nobody is flying. I will.', dur: 2.2 }); };
 
@@ -852,6 +902,7 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     S.line = null; ui.bubble(null);
     S.side = null; S.queued = null; S.atBreak = false; S.skip = false;
     S.roll = null; S.flash = S.fovKick = S.shake = S.warp = 0; ui.flash(0, false);
+    S.jumpTh = null; S.jumpSkip = false; ship.screens.charge = null; sysmap.close(); space.sun.scale.setScalar(1);
     space.setWarp(0); space.state.speed = 14; space.group.rotation.z = 0;
     if (camera.fov !== baseFov) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
     S.stick = { armed: false, pulled: false, early: 0 }; S.hopPressed = false;
@@ -967,6 +1018,7 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     if (S.queued && S.atBreak && !S.side) { S.side = run(exchange(S.queued)); S.queued = null; }
     if (S.side && !S.mainTh?.line && !stepThread(S.side, dt)) S.side = null;   // after the current line
     if (S.mainTh && (!S.side || S.mainTh.line) && !stepThread(S.mainTh, dt)) S.mainTh = null;
+    if (S.jumpTh && !stepThread(S.jumpTh, dt)) S.jumpTh = null;
     if (S.stick.early && !S.stick.armed) {             // reaching for the yoke before it's time
       S.stick.early = 0; showLine({ who: 'botch', text: hub.mood === 'alarm' ? 'Hold on, I have a point!' : "Shh, it's the good part!", dur: 1.2 });
     }
@@ -1031,8 +1083,9 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
     S.mainTh = null; S.freeFly = true;
     audio.hold(true);
     ui.counters(false); ui.bar(!test.paused, true, true);
-    // which planet EXPLORE opens at: &planet=uranus for now, until Botch's system map can jump there
-    const planet = new URLSearchParams(location.search).get('planet') === 'uranus' ? 'uranus' : 'neptune';
+    // EXPLORE opens where the crew last was (Botch's map jumps between planets); &planet=uranus opens one directly
+    const want = new URLSearchParams(location.search).get('planet') || sysmap.last;
+    const planet = PLANETS[want] ? want : 'neptune';
     setNeptune(4, 1, 'fly', planet);
     flight.takeControls();                        // EXPLORE starts inside, Botch already flying (Nejat, 2026-12-07); V for the outside view
   }
@@ -1049,6 +1102,7 @@ export function makeAct1({ scene, camera, renderer, ship, crew, space, lights, w
   function end() {
     clearDrama(); stopApproach(); dimRoom(false); holo.hide(); ship.radar.earth = false;
     flight.stop(); vistas.show(null); ui.note(false); S.eclipseShot = null;
+    S.jumpTh = null; ship.screens.charge = null; sysmap.close(); space.sun.scale.setScalar(1);
     crew.setScripted(false);
     ui.counters(false); ui.bar(false);
     S.on = false;
