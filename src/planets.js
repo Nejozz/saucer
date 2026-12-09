@@ -77,9 +77,10 @@ export const PLANETS = {
     label: 'SATURN', km: 60268, au: 9.537, flat: .902,
     pole: [-0.73, -0.683, -0.018],
     // real ring edges (km; NASA PDS): D, C, B, Cassini Division, A (inside and outside the Encke gap), F. `o` = how much a ring hides what's behind it
-    rings: [{ km: 70700, w: 7600, a: .05, o: .05 }, { km: 83329, w: 17342, a: .55, o: .14 }, { km: 104790, w: 25580, a: 2.1, o: .93 }, { km: 119875, w: 4590, a: .14, o: .07 },
-      { km: 127798, w: 11256, a: 1.45, o: .62 }, { km: 135263, w: 3023, a: 1.3, o: .58 }, { km: 140180, w: 50, a: .45 }],
-    ringCol: 0xd9c6a0, dust: [.25, .06], ringlets: 1,
+    // brightness checked against Cassini (2004-2012): the rings are dimmer and greyer than the planet, B brightest, C dark grey
+    rings: [{ km: 70700, w: 7600, a: .05, o: .05 }, { km: 83329, w: 17342, a: .25, o: .14 }, { km: 104790, w: 25580, a: 1.2, o: .93 }, { km: 119875, w: 4590, a: .06, o: .07 },
+      { km: 127798, w: 11256, a: .72, o: .62 }, { km: 135263, w: 3023, a: .65, o: .58 }, { km: 140180, w: 50, a: .4 }],
+    ringCol: 0xb3a283, dust: [.25, .06], ringlets: 1,
     moons: [
       { a: 185539, r: 198, at: 60, round: true, herschel: 1, c: [0xcfccc6, 0x77737e] },                   // Mimas: one enormous crater
       { a: 238042, r: 252, at: 150, round: true, gain: .78, craters: .25, stripes: 1, c: [0xf4f7f8, 0xaec4d2] },   // Enceladus: the whitest thing here, tiger stripes at the south pole
@@ -90,8 +91,8 @@ export const PLANETS = {
       { a: 3560820, r: 735, at: 110, incl: 15.5, round: true, two: 1, craters: .8, c: [0xd8d0c0, 0x7a7266] }   // Iapetus: one side snow, one side soot
     ],
     from: [0.744, -0.183, -0.643],                        // 24° under the ring plane on the sunlit side, the Sun 50° off to the side
-    storm: 0, cap: 0, cloud: .22, hot: 0, hex: 1, pen: .3, trueLo: [.42, .36, .25], trueHi: [.56, .49, .35],
-    bands: 20, hatch: 150, spot: [0, 0, 1], palette: [0x8c764b, 0xa48e62, 0xbaa274, 0xcdb98c, 0xe2d5b0],
+    storm: 0, cap: 0, cloud: .22, hot: 0, hex: 1, pen: .15, hatchK: .55, trueLo: [.42, .36, .25], trueHi: [.56, .49, .35],
+    bands: 20, hatch: 150, spot: [0, 0, 1], palette: [0x9a8558, 0xaa9468, 0xb8a277, 0xc5b087, 0xd6c6a0],   // bands almost flat, like Cassini's
     ink: 0x2a1c10, night: 0x231c46, warm: 0xffe2b8, rim: 0xf1e3c4, air: 0x9c8659, light: 0xe0c896
   }
 };
@@ -108,7 +109,7 @@ function planetMaterial(p) {
       uNight: { value: new THREE.Color(p.night) }, uWarm: { value: new THREE.Color(p.warm) },
       uL: { value: new THREE.Vector3(0, 1, 0) }, uBands: { value: p.bands }, uHatch: { value: p.hatch },
       uSpot: { value: new THREE.Vector3(...p.spot).normalize() }, uDetail: { value: 0 }, uPx: { value: 1 }, uFilter: { value: 0 },
-      uHex: { value: p.hex || 0 }, uPenK: { value: p.pen ?? .72 }, uLb: { value: new THREE.Vector3(0, 1, 0) },
+      uHex: { value: p.hex || 0 }, uPenK: { value: p.pen ?? .72 }, uHatchK: { value: p.hatchK ?? 1 }, uLb: { value: new THREE.Vector3(0, 1, 0) },
       uRS: { value: Array.from({ length: 8 }, (_, i) => { const r = p.rings?.[i]; return r && r.w > 1200 ? new THREE.Vector3((r.km - r.w / 2) / p.km, (r.km + r.w / 2) / p.km, r.o ?? 0) : new THREE.Vector3(); }) },
       uStorm: { value: p.storm ?? 1 }, uCap: { value: p.cap || 0 }, uCloud: { value: p.cloud ?? 1 }, uHot: { value: p.hot ?? 1 },
       uT0: { value: new THREE.Vector3(...(p.trueLo || [.4, .58, .62])) }, uT1: { value: new THREE.Vector3(...(p.trueHi || [.6, .76, .78])) },
@@ -116,7 +117,7 @@ function planetMaterial(p) {
     },
     vertexShader: `varying vec3 vP, vN, vW;
       void main() { vP = position; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uP[5], uInk, uRim, uNight, uWarm, uL, uSpot, uSlot, uSLo, uSGain, uT0, uT1; uniform float uBands, uHatch, uDetail, uPx, uFilter, uDrift, uStorm, uCap, uCloud, uHot, uHex, uPenK; uniform vec3 uLb, uRS[8]; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
+    fragmentShader: `uniform vec3 uP[5], uInk, uRim, uNight, uWarm, uL, uSpot, uSlot, uSLo, uSGain, uT0, uT1; uniform float uBands, uHatch, uDetail, uPx, uFilter, uDrift, uStorm, uCap, uCloud, uHot, uHex, uPenK, uHatchK; uniform vec3 uLb, uRS[8]; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
       // the stack's filter wheel (Voyager's own): 0 orange, 1 green, 2 blue, 3 violet, 4 clear, 5 methane. Each frame is black and white.
       vec3 fw(float s) { return s < .5 ? vec3(.92, 0., 0.) : s < 1.5 ? vec3(0., 1., 0.) : s < 2.5 ? vec3(0., .35, .75) : s < 3.5 ? vec3(0., 0., 1.) : vec3(.3, .4, .3); }
       float frame(float s, vec3 tc, float cl, float lv, float lit, float y) {
@@ -194,7 +195,7 @@ function planetMaterial(p) {
         float hatch = hatchLines(lat * 38. + (w2 - .5) * .45, k, uPx) * stroke * smoothstep(.02, .14, k);
         float deep = smoothstep(.5, .95, k);                    // deepest shadow: long solid brush strokes along the wind, no crossed grid
         if (deep > .001) hatch = max(hatch, smoothstep(.45, .55, fbm(vec3(P.x * 3., P.y * 42., P.z * 3.) + w * 1.3 + 8.)) * deep);
-        col = mix(col, uInk * .4, hatch * .92);
+        col = mix(col, uInk * .4, hatch * .92 * uHatchK);   // Saturn: a lighter hand (hatchK)
         // sunlight catching the top of the air, at the very edge
         float nv = max(dot(N, V), 0.);
         col = mix(col, uRim, pow(1. - nv, 7.) * smoothstep(-.02, .3, d) * .5);
