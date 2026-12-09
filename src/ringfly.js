@@ -39,7 +39,7 @@ export function makeRingFly({ turn }) {
   const ice = new THREE.InstancedMesh(geo, iceMat, N_ICE); ice.frustumCulled = false;
   const chunks = [];
   for (let i = 0; i < N_ICE; i++) {
-    const s = Math.min(5, 0.3 * Math.pow(1 / Math.max(0.02, R()), 0.8));   // art size: real ring ice is mostly smaller, but it must read through the window
+    const s = Math.min(1.4, 0.25 * Math.pow(1 / Math.max(0.02, R()), 0.7));   // art size: real ring ice is mostly smaller, but it must read through the window
     chunks.push({ p: new THREE.Vector3((R() * 2 - 1) * BOX, (R() * 2 - 1) * BOX, (R() * 2 - 1) * BOX), s: new THREE.Vector3(s * (0.7 + 0.6 * R()), s * (0.6 + 0.5 * R()), s * (0.7 + 0.6 * R())),
       q: new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6.3, R() * 6.3, R() * 6.3)), ax: new THREE.Vector3(R() - .5, R() - .5, R() - .5).normalize(), w: (R() - .5) * 0.6 });
   }

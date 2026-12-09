@@ -31,7 +31,7 @@ const ICON = {
 const LEGEND = {
   fly: 'W / S thrust · SHIFT boost · A / D turn · ↑ ↓ pitch · Q / E roll · Y face planet · U scan · O orbit · F camera + filters · I AR · T let go',
   orbit: 'W A S D circle the planet · SHIFT faster · Z / X or wheel distance · arrows aim · Y face planet · U scan · Q / E tilt · O free flight · F camera + filters · I AR · T let go',
-  photo: 'SPACE shoot · 1-7 filter · wheel or Z / X lens · TAB lock on a moon · W A S D move · Q / E tilt · H cockpit · F back',
+  photo: 'SPACE shoot · 1-7 filter · wheel or Z / X lens · TAB lock on a moon · W A S D move · O orbit · Q / E tilt · H cockpit · F back',
   still: 'SPACE shoot · 1-7 filter · wheel or Z / X lens · TAB lock on a moon · H cockpit · F back',
   outside: 'CHASE CAMERA · wheel distance · U scan · F camera + filters · V cockpit · I AR · T take the yoke'
 };
@@ -79,7 +79,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     if (e.code === 'KeyI' && !S.photo) { ar.toggle(); audio.click(); modes(); }
     if (e.code === 'KeyT' && !S.photo) choose(S.pilot ? 'off' : 'fly');
     if (S.pilot && e.code === 'KeyY') facePlanet();
-    if (S.pilot && e.code === 'KeyO' && !S.photo) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); hints.show(S.mode, HINTS[S.mode]); legend(); }
+    if (e.code === 'KeyO' && (S.pilot || S.photo)) toggleOrbit();
     if (e.code === 'KeyF') setPhoto(!S.photo);
     if (e.code === 'KeyJ' && !S.photo) api.onMap?.();
     if (e.code === 'KeyH' && S.photo && !S.outside) { S.cabin = !S.cabin; syncCabin(); }
@@ -134,7 +134,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   .fl-cam { position: absolute; right: 16px; top: 92px; width: min(232px, calc(100vw - 32px)); box-sizing: border-box; display: none; padding: 9px 11px 10px; background: rgba(6,9,16,.86); border: 1px solid #5fb7ff44; border-radius: 6px; pointer-events: auto; font-size: 11px; }
   html.photo-on .fl-cam { display: block; }
   .fl-cam header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; color: #ffd36b; letter-spacing: .12em; font-weight: 700; }
-  .fl-cam header button { font: 700 10px ui-monospace, Menlo, monospace; letter-spacing: .08em; padding: 3px 7px; color: #cfe6ff; background: transparent; border: 1px solid #5fb7ff55; border-radius: 3px; cursor: pointer; }
+  .fl-cam header button { font: 700 10px ui-monospace, Menlo, monospace; letter-spacing: .06em; padding: 3px 5px; white-space: nowrap; color: #cfe6ff; background: transparent; border: 1px solid #5fb7ff55; border-radius: 3px; cursor: pointer; }
   .fl-cam label { display: grid; grid-template-columns: 74px 1fr 40px; align-items: center; gap: 6px; margin: 5px 0 0; letter-spacing: .06em; }
   .fl-cam input { width: 100%; accent-color: #ffd36b; } .fl-cam output { text-align: right; color: #ffd36b; }
   .fl-lens { display: flex; gap: 3px; margin: 6px 0 4px; padding-bottom: 7px; border-bottom: 1px solid #5fb7ff33; }
@@ -151,7 +151,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   .fl-modes kbd { position: absolute; top: 3px; right: 5px; font: 700 8px ui-monospace, Menlo, monospace; opacity: .5; }
   .fl-modes i { width: 1px; margin: 6px 3px; background: #5fb7ff33; }
   .fl-modes [data-m="yoke"]:not(.on) { color: #ffd36b; }
-  .fl-cam header span { display: flex; gap: 4px; }
+  .fl-cam header span { display: flex; gap: 4px; } .fl-cam header button.on { color: #15121c; background: #ffd36b; }
   .fl-exit { position: absolute; left: 16px; bottom: 16px; display: none; align-items: center; gap: 8px; padding: 9px 14px; cursor: pointer; pointer-events: auto;
     font: 700 12px ui-monospace, Menlo, monospace; letter-spacing: .1em; color: #15121c; background: #ffd36b; border: 0; border-radius: 8px; box-shadow: 0 2px 12px rgba(0,0,0,.5); }
   .fl-exit:hover { background: #ffe39a; } .fl-exit kbd { font: inherit; font-size: 9px; padding: 1px 5px; border: 1px solid #15121c66; border-radius: 3px; opacity: .7; }
@@ -160,7 +160,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
   const root = document.createElement('div'); root.className = 'fl';
   root.innerHTML = `<div class="fl-frame"><i></i><i></i><i></i><i></i></div><div class="fl-flash"></div><div class="fl-read"></div>
     <button class="fl-exit" title="Put the camera down (F)">← EXIT CAMERA <kbd>F</kbd></button>
-    <div class="fl-cam" role="group" aria-label="Camera settings"><header>CAMERA<span><button data-reset>RESET</button><button data-close title="Put the camera down (F)">× CLOSE</button></span></header>
+    <div class="fl-cam" role="group" aria-label="Camera settings"><header>CAMERA<span><button data-reset>RESET</button><button data-orbit title="Circle the planet (O)">ORBIT</button><button data-close title="Put the camera down (F)">× CLOSE</button></span></header>
       <label>FOCAL MM<input type="range" data-lens min="0" max="1" step="0.001" aria-label="Focal length"><output></output></label>
       <div class="fl-lens" role="group" aria-label="Lenses">${[24, 50, 135, 400, 1200, 4000].map(m => `<button data-mm="${m}" title="${m} mm lens">${m}</button>`).join('')}</div>
       <label>EXPOSURE<input type="range" data-k="ev" min="-2" max="5" step="0.1"><output></output></label>
@@ -191,6 +191,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
       if (m === 'yoke') b.querySelector('b').textContent = S.pilot ? 'LET GO' : 'YOKE';
       if (m === 'orbit') b.disabled = !S.pilot;
     });
+    $('.fl-cam [data-orbit]').classList.toggle('on', S.pilot && S.mode === 'orbit');
     scanLit = scan.isOpen;
   }
   let scanLit = false;
@@ -202,7 +203,7 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     if (m === 'map') { api.onMap?.(); return; }
     if (m === 'ar') { ar.toggle(); modes(); return; }
     if (m === 'scan') { scan.toggle(); modes(); return; }
-    if (m === 'orbit') { if (S.pilot) { setMode(S.mode === 'fly' ? 'orbit' : 'fly'); hints.show(S.mode, HINTS[S.mode]); legend(); } return; }
+    if (m === 'orbit') { if (S.pilot) toggleOrbit(); return; }
     if (m === 'yoke') m = S.pilot ? 'off' : 'fly';
     if (m === 'take') m = 'fly';
     if (m === 'off') { S.pilot = false; S.speed = 0; keys.clear(); ship.joystick.override = null; setOutside(false); walking(); legend(); hints.dismiss('fly'); hints.dismiss('orbit'); return; }
@@ -213,6 +214,13 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
     if (first) { if (m === 'fly' && S.outside) S.turnTo = 'horizon'; api.onPilot?.(); }   // the view stays as it was (Nejat, 2026-12-06): OUTSIDE / V for the chase camera
     legend();
   }
+  function toggleOrbit() {                            // also from the camera (Nejat, 2026-12-09): Botch flies the orbit while André shoots
+    if (!S.pilot) choose('fly');
+    setMode(S.mode === 'fly' ? 'orbit' : 'fly');
+    if (!S.photo) hints.show(S.mode, HINTS[S.mode]);
+    legend(); modes();
+  }
+  $('.fl-cam [data-orbit]').addEventListener('click', e => { e.currentTarget.blur(); audio.click(); toggleOrbit(); });
   root.querySelectorAll('.fl-modes button').forEach(b => b.addEventListener('click', () => { b.blur(); choose(b.dataset.m); }));
   $('.fl-cam [data-close]').addEventListener('click', e => { e.currentTarget.blur(); setPhoto(false); });
   $('.fl-exit').addEventListener('click', e => { e.currentTarget.blur(); setPhoto(false); });
@@ -471,8 +479,10 @@ export function makeFlight({ vistas, walker, camera, ship, crew, renderer, audio
       if (p.distanceTo(S.assist.pos) < 0.012) { if (S.mode === 'orbit') setMode('orbit'); S.assist = null; }
     } else if (S.mode === 'orbit') {
       const low = THREE.MathUtils.clamp((S.dist - 1.02) / 1.3, 0.12, 1) * boost();   // close in, the surface crawls past: it's enormous
-      S.az += axis('KeyD', 'KeyA') * dt * 0.16 * low;
-      S.el = THREE.MathUtils.clamp(S.el + axis('KeyW', 'KeyS') * dt * 0.13 * low, -1.45, 1.45);
+      // W A S D go where they point on screen, whatever Q / E have rolled the view to (the camera's right and up, in east/north)
+      const ix = axis('KeyD', 'KeyA'), iy = axis('KeyW', 'KeyS'), cr = Math.cos(S.roll), sr = Math.sin(S.roll);
+      S.az += (ix * cr - iy * sr) * dt * 0.16 * low;
+      S.el = THREE.MathUtils.clamp(S.el + (ix * sr + iy * cr) * dt * 0.13 * low, -1.45, 1.45);
       if (!S.photo) {                                 // in the camera, Z / X are the lens
         S.dist = THREE.MathUtils.clamp(MIN + (S.dist - MIN) * Math.exp(axis('KeyX', 'KeyZ') * dt * 0.2 * boost()), MIN, 24);
         if (keys.has('KeyZ') && S.dist < MIN + 0.006) api.onFloor?.();
