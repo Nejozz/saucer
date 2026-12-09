@@ -92,7 +92,7 @@ export const PLANETS = {
       { a: 3560820, r: 735, at: 110, incl: 15.5, round: true, two: 1, craters: .8, c: [0xd8d0c0, 0x7a7266] }   // Iapetus: one side snow, one side soot
     ],
     from: [0.744, -0.183, -0.643],                        // 24° under the ring plane on the sunlit side, the Sun 50° off to the side
-    storm: 0, cap: 0, cloud: .22, hot: 0, hex: 1, pen: .15, hatchK: .55, trueLo: [.42, .36, .25], trueHi: [.56, .49, .35],
+    storm: 0, cap: 0, cloud: .22, hot: 0, hex: 1, pen: .15, hatchK: .55, trueLo: [.34, .25, .12], trueHi: [.56, .46, .27], trueBand: [1.5, -.25, .5, .45], truePole: [.3, .31, .31],   // Cassini's true colour: butter zones, tan belts, grey-blue toward the poles, strong limb darkening
     bands: 20, hatch: 150, spot: [0, 0, 1], palette: [0x9a8558, 0xaa9468, 0xb8a277, 0xc5b087, 0xd6c6a0],   // bands almost flat, like Cassini's
     ink: 0x2a1c10, night: 0x231c46, warm: 0xffe2b8, rim: 0xf1e3c4, air: 0x9c8659, light: 0xe0c896
   }
@@ -113,12 +113,12 @@ function planetMaterial(p) {
       uHex: { value: p.hex || 0 }, uPenK: { value: p.pen ?? .72 }, uHatchK: { value: p.hatchK ?? 1 }, uLb: { value: new THREE.Vector3(0, 1, 0) },
       uRS: { value: Array.from({ length: 8 }, (_, i) => { const r = p.rings?.[i]; return r && r.w > 1200 ? new THREE.Vector3((r.km - r.w / 2) / p.km, (r.km + r.w / 2) / p.km, r.o ?? 0) : new THREE.Vector3(); }) },
       uStorm: { value: p.storm ?? 1 }, uCap: { value: p.cap || 0 }, uCloud: { value: p.cloud ?? 1 }, uHot: { value: p.hot ?? 1 },
-      uT0: { value: new THREE.Vector3(...(p.trueLo || [.4, .58, .62])) }, uT1: { value: new THREE.Vector3(...(p.trueHi || [.6, .76, .78])) },
+      uT0: { value: new THREE.Vector3(...(p.trueLo || [.4, .58, .62])) }, uT1: { value: new THREE.Vector3(...(p.trueHi || [.6, .76, .78])) }, uTB: { value: new THREE.Vector4(...(p.trueBand || [.55, 0, .22, 0])) }, uTP: { value: new THREE.Vector3(...(p.truePole || [0, 0, 0])) },
       uSlot: { value: new THREE.Vector3(0, 1, 3) }, uSLo: { value: new THREE.Vector3(.22, .2, .08) }, uSGain: { value: new THREE.Vector3(.9, 1.25, 2.4) }, uDrift: { value: 1 }
     },
     vertexShader: `varying vec3 vP, vN, vW;
       void main() { vP = position; vN = mat3(modelMatrix) * normal; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform vec3 uP[5], uInk, uRim, uNight, uWarm, uL, uSpot, uSlot, uSLo, uSGain, uT0, uT1; uniform float uBands, uHatch, uDetail, uPx, uFilter, uDrift, uStorm, uCap, uCloud, uHot, uHex, uPenK, uHatchK; uniform vec3 uLb, uRS[8]; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
+    fragmentShader: `uniform vec3 uP[5], uInk, uRim, uNight, uWarm, uL, uSpot, uSlot, uSLo, uSGain, uT0, uT1, uTP; uniform float uBands, uHatch, uDetail, uPx, uFilter, uDrift, uStorm, uCap, uCloud, uHot, uHex, uPenK, uHatchK; uniform vec3 uLb, uRS[8]; uniform vec4 uTB; varying vec3 vP, vN, vW; ${NOISE} ${HATCH}
       // the stack's filter wheel (Voyager's own): 0 orange, 1 green, 2 blue, 3 violet, 4 clear, 5 methane. Each frame is black and white.
       vec3 fw(float s) { return s < .5 ? vec3(.92, 0., 0.) : s < 1.5 ? vec3(0., 1., 0.) : s < 2.5 ? vec3(0., .35, .75) : s < 3.5 ? vec3(0., 0., 1.) : vec3(.3, .4, .3); }
       float frame(float s, vec3 tc, float cl, float lv, float lit, float y) {
@@ -208,7 +208,8 @@ function planetMaterial(p) {
           else if (uFilter < 2.5) f = vec3(.008, .012, .022) * (.5 + lit) + vec3(.62, .74, .9) * hi * (.3 + .7 * lit) + vec3(.3, .34, .4) * exp(-pow(P.y / .012, 2.)) * .35 * lit + vec3(.05, .07, .1) * pow(1. - nv, 4.);   // infrared, as Webb records it: methane leaves a dark disc with bright high clouds and a thin equator line. Raise the exposure for the published look
           else if (uFilter < 3.5) f = heat(.2 + .26 * pow(1. - nv, 2.) + .62 * uHot * smoothstep(-.55, -.95, P.y) + .05 * exp(-P.y * P.y / .02) + (w2 - .5) * .06);   // heat (VLT VISIR): the whole disc glows, brighter at the limb, with a hot south pole; sunlight doesn't matter
           else if (uFilter < 4.5) f = vec3(.26, .25, .36) * (.35 + .65 * lit) * (.72 + .28 * nv) + vec3(.55, .52, .8) * smoothstep(.2, .05, nv) * .6 * smoothstep(-.1, .3, d);   // ultraviolet (Hubble WFPC2): almost featureless, darker toward the edge, a thin bright haze at the limb
-          else if (uFilter < 5.5) f = (mix(uT0, uT1, clamp(lv / 4., 0., 1.) * .55) * (1. + cap * .18) * (.22 + .78 * lit) + vec3(.85, .92, .92) * max(cirrus, brow) * .55 * lit) * (.78 + .22 * nv);   // true colour (Irwin et al. 2024): a pale greenish blue, softer bands than the old Voyager composites
+          else if (uFilter < 5.5) { vec3 tb = mix(uT0, uT1, clamp(lv / 4. * uTB.x + uTB.y, 0., 1.)); tb = mix(tb, uTP, uTB.w * smoothstep(.45, .95, abs(P.y)));   // trueBand: [band contrast, offset, limb darkening, pole tint]
+            f = (tb * (1. + cap * .18) * (.22 + .78 * lit) + vec3(.85, .92, .92) * max(cirrus, brow) * .55 * lit) * (1. - uTB.z + uTB.z * nv); }   // true colour (Irwin et al. 2024): a pale greenish blue, softer bands than the old Voyager composites
           else {
             // the stack, Voyager style: three black-and-white frames through three filters (orange, green and violet in 1989),
             // taken 18 minutes apart (the clouds drift, so they fringe) and stacked as red, green and blue, then contrast-stretched.
