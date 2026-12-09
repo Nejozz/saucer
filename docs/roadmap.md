@@ -166,6 +166,8 @@ Konuşulacak açık sorular:
 
 **Uranüs:** 98° yan yatmış; soluk camgöbeği, çok silik bantlar; kuzey kutbu yazda, parlak pus başlığı; 13 ince koyu halka (Epsilon en parlak); Miranda, Ariel, Umbriel, Titania, Oberon, Puck. Botch'un isimleri sonra (şimdilik geçici).
 
+**Satürn (9 Aralık 2026):** eklendi. Haritadan sıçranabiliyor, 7 uydu ve taramalar var. Botch'un isimleri geçici.
+
 ## Sırada bekleyen
 
 - **"Kadran" sahnesi** (müzik kavgası, Act 2 açılışı). Senaryosu `docs/act-1-script.md` dosyasının sonunda. Madde 2'deki hikâye değişikliğinden sonra yeniden bakılacak.

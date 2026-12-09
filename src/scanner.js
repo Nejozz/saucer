@@ -70,7 +70,40 @@ const URANUS_MOONS = [
     rows: [['WIDTH', 'about 162 km'], ['FOUND', '1985']],
     hubert: 'The probe you met found this one on its way past.', botch: 'Carries the messages. Reads all of them.' }
 ];
-const CATALOG = { neptune: { planet: NEPTUNE, moons: MOONS }, uranus: { planet: URANUS, moons: URANUS_MOONS } };
+// Saturn (facts: NASA/JPL, Cassini). Botch's names are placeholders until Nejat picks them (2026-12-09).
+const SATURN = {
+  name: 'THE QUEEN MOTHER', real: 'SATURN', kind: 'GAS GIANT',
+  air: [['HYDROGEN', 96], ['HELIUM', 3.3], ['METHANE', .5]],
+  made: 'Hydrogen and helium, squeezed into metal deep down, round a rocky core',
+  rows: [['WIDTH', '120,536 km'], ['CLOUD TOPS', '-178 °C'], ['WINDS', 'up to 1,800 km/h'], ['DAY', '10.7 hours'], ['YEAR', '10,759 days']],
+  hubert: 'It is lighter than water. In a big enough bath, it would float.',
+  spectrum: { lines: [[619, .35], [727, .55], [890, .8]], note: 'Faint methane bands under a lot of haze. The haze is why it looks like butter.', botch: 'Butter. I knew it.' },
+  botch: 'The Queen Mother. Wears every jewel she owns, all at once, in a ring.'
+};
+const SATURN_MOONS = [
+  { name: 'THE EYE', real: 'MIMAS', kind: 'ICE MOON', air: null, made: 'Water ice and a little rock',
+    rows: [['WIDTH', '396 km'], ['CRATER', 'Herschel, 139 km']],
+    hubert: 'The crater is a third as wide as the moon. A slightly harder hit would have broken it.', botch: 'One eye. Always open. She sees everything.' },
+  { name: 'THE WEEPING BRIDE', real: 'ENCELADUS', kind: 'ICE MOON', air: null, made: 'Ice over a salty ocean',
+    rows: [['WIDTH', '504 km'], ['FACE', 'the whitest in the Solar System']],
+    hubert: 'Geysers at its south pole spray its ocean into space. The spray feeds one of the rings.', botch: 'She cried so much she made a ring out of it. Season 2.' },
+  { name: 'THE NURSE', real: 'TETHYS', kind: 'ICE MOON', air: null, made: 'Almost pure water ice',
+    rows: [['WIDTH', '1,062 km'], ['CANYON', 'Ithaca Chasma, 2,000 km']],
+    hubert: 'A canyon runs three quarters of the way round it.', botch: 'Carries the trays. Knows which cup is poisoned.' },
+  { name: 'THE MAID', real: 'DIONE', kind: 'ICE MOON', air: null, made: 'Ice and rock',
+    rows: [['WIDTH', '1,123 km'], ['FACE', 'bright ice cliffs']],
+    hubert: 'Its bright streaks are ice cliffs hundreds of metres high.', botch: 'Sweeps the corridors. Hears everything.' },
+  { name: 'THE TREASURER', real: 'RHEA', kind: 'ICE MOON', air: null, made: 'Mostly ice, a little rock',
+    rows: [['WIDTH', '1,527 km'], ['RANK', 'the second-largest moon here']],
+    hubert: 'Cold, old and covered in craters.', botch: 'Counts the gold. Twice.' },
+  { name: 'THE PASHA', real: 'TITAN', kind: 'HAZY MOON', air: [['NITROGEN', 95], ['METHANE', 5]], made: 'Ice and rock under a thick orange haze',
+    rows: [['WIDTH', '5,150 km'], ['SURFACE', 'methane lakes, -179 °C']],
+    hubert: "Its air is thicker than Earth's. It rains methane, into lakes.", botch: 'Big, orange, wrapped in a robe. Nobody has seen his face.' },
+  { name: 'THE TWO-FACED ADVISOR', real: 'IAPETUS', kind: 'TWO-TONE MOON', air: null, made: 'Ice and rock, one side coated in dark dust',
+    rows: [['WIDTH', '1,469 km'], ['FACE', 'one side soot, one side snow']],
+    hubert: 'A ridge runs round its middle like a seam.', botch: 'Two faces. He told me so himself. With the other face.' }
+];
+const CATALOG = { neptune: { planet: NEPTUNE, moons: MOONS }, uranus: { planet: URANUS, moons: URANUS_MOONS }, saturn: { planet: SATURN, moons: SATURN_MOONS } };
 const SAVE = 'saucer.scans.v1';
 
 export function makeScanner({ vistas, camera, audio }) {
