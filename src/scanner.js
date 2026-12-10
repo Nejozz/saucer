@@ -101,7 +101,16 @@ const SATURN_MOONS = [
     hubert: "Its air is thicker than Earth's. It rains methane, into lakes.", botch: 'Big, orange, wrapped in a robe. Nobody has seen his face.' },
   { name: 'THE TWO-FACED ADVISOR', real: 'IAPETUS', kind: 'TWO-TONE MOON', air: null, made: 'Ice and rock, one side coated in dark dust',
     rows: [['WIDTH', '1,469 km'], ['FACE', 'one side soot, one side snow']],
-    hubert: 'A ridge runs round its middle like a seam.', botch: 'Two faces. He told me so himself. With the other face.' }
+    hubert: 'A ridge runs round its middle like a seam.', botch: 'Two faces. He told me so himself. With the other face.' },
+  { name: 'THE SPY', real: 'PAN', kind: 'RING MOON', air: null, made: 'Ice, with a rim of ring dust it swept up',
+    rows: [['WIDTH', '34 km'], ['HOME', 'the Encke Gap'], ['SHAPE', 'a flying saucer']],
+    hubert: 'It sweeps its gap in the rings clean. The dust it collects piles up round its middle.', botch: "That's a ship. That's one of OURS. Why is it parked here? Who sent it? …Don't wave." },
+  { name: "THE SPY'S DOUBLE", real: 'ATLAS', kind: 'RING MOON', air: null, made: 'Ice, with a wide skirt of ring dust',
+    rows: [['WIDTH', '41 km'], ['HOME', 'the A ring\'s outer edge']],
+    hubert: 'It keeps the outer edge of the A ring sharp.', botch: 'Two of them. Same hat. One is the real spy and one is the decoy. Season 3, episode 40.' },
+  { name: 'THE MESSENGER', real: 'DAPHNIS', kind: 'RING MOON', air: null, made: 'Ice and ring dust',
+    rows: [['WIDTH', '8 km'], ['HOME', 'the Keeler Gap'], ['WAVES', 'up to 1.5 km high']],
+    hubert: 'Its pull raises waves along both edges of its gap.', botch: 'Small, fast, makes a scene wherever it goes. Every palace has one.' }
 ];
 const CATALOG = { neptune: { planet: NEPTUNE, moons: MOONS }, uranus: { planet: URANUS, moons: URANUS_MOONS }, saturn: { planet: SATURN, moons: SATURN_MOONS } };
 const SAVE = 'saucer.scans.v1';

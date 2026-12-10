@@ -89,7 +89,12 @@ export const PLANETS = {
       { a: 377396, r: 561, at: 320, round: true, craters: .7, c: [0xd8d4cc, 0x86828c] },                  // Dione
       { a: 527108, r: 764, at: 20, round: true, c: [0xd2cdc5, 0x7c7682] },                               // Rhea
       { a: 1221870, r: 2575, at: 200, round: true, haze: 1, craters: 0, c: [0xd99a4c, 0x9c6430] },        // Titan: thick orange haze, no surface to see
-      { a: 3560820, r: 735, at: 110, incl: 15.5, round: true, two: 1, craters: .8, c: [0xd8d0c0, 0x7a7266] }   // Iapetus: one side snow, one side soot
+      { a: 3560820, r: 735, at: 110, incl: 15.5, round: true, two: 1, craters: .8, c: [0xd8d0c0, 0x7a7266] },  // Iapetus: one side snow, one side soot
+      // the ring shepherds that look like flying saucers (Cassini, 2017): ring dust piled up into a sharp ridge round the equator.
+      // axes [long, polar, mid] in km; `ridge` [height, width] stands in the ring plane (appended last: scan keys stay as they were)
+      { a: 133584, r: 14, at: 35, axes: [34.4, 20.8, 31.4], rough: .03, ridge: [.42, .3], c: [0xdccfb2, 0x7c705f] },   // Pan, in the Encke Gap
+      { a: 137670, r: 15, at: 78, axes: [40.8, 18.6, 35.4], rough: .03, ridge: [.28, .55], c: [0xd8cbb0, 0x786c5e] },  // Atlas, just outside the A ring
+      { a: 136505, r: 3.8, at: 300, axes: [8.6, 6.4, 8.2], rough: .06, ridge: [.12, .35], c: [0xcfc4ae, 0x72685c] }   // Daphnis, in the Keeler Gap
     ],
     from: [0.744, -0.183, -0.643],                        // 24° under the ring plane on the sunlit side, the Sun 50° off to the side
     storm: 0, cap: 0, cloud: .22, hot: 0, hex: 1, pen: .15, hatchK: .55, trueLo: [.34, .25, .12], trueHi: [.56, .46, .27], trueBand: [1.5, -.25, .5, .45], truePole: [.3, .31, .31],   // Cassini's true colour: butter zones, tan belts, grey-blue toward the poles, strong limb darkening
@@ -365,7 +370,7 @@ function moonLabel(text) {
 }
 // each small moon gets its own body: its real three-axis proportions, its own lumps and its own impact dents.
 // `big` carves one huge crater (Proteus's Pharos). The tilt is baked in, because object space must stay the system frame.
-function moonShape(d, seed) {
+function moonShape(d, seed, planet) {
   let s = (seed * 2654435761) >>> 0;
   const R = () => { s = (s + 0x6D2B79F5) | 0; let x = Math.imul(s ^ (s >>> 15), 1 | s); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
   const dirR = () => { const z = R() * 2 - 1, a = R() * Math.PI * 2, q = Math.sqrt(1 - z * z); return new THREE.Vector3(q * Math.cos(a), z, q * Math.sin(a)); };
@@ -374,12 +379,15 @@ function moonShape(d, seed) {
   const dents = Array.from({ length: 7 + Math.floor(R() * 6) }, () => ({ c: dirR(), r: .16 + R() * .34, depth: .025 + R() * .07 }));
   if (d.big) dents.push({ c: dirR(), r: d.big, depth: .13 });
   const mean = Math.cbrt(d.axes[0] * d.axes[1] * d.axes[2]), ax = new THREE.Vector3(d.axes[0] / mean, d.axes[1] / mean, d.axes[2] / mean);
-  const turnQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6.28, R() * 6.28, R() * 6.28));
+  // ridged moons keep their equator in the ring plane (the planet's tilt and yaw); the rest tumble at random
+  const turnQ = d.ridge ? new THREE.Quaternion().setFromEuler(new THREE.Euler(0, planet.yaw || 0, planet.tilt, 'YZX')).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), R() * 6.28))
+    : new THREE.Quaternion().setFromEuler(new THREE.Euler(R() * 6.28, R() * 6.28, R() * 6.28));
   const p = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i).normalize();
     let k = 1;
     for (const w of waves) k += d.rough * w.a * Math.sin(v.dot(w.n) * w.f + w.ph);
+    if (d.ridge) k += d.ridge[0] * Math.max(0, 1 - Math.abs(v.y) / d.ridge[1]) ** 1.6;   // the saucer's rim: a sharp crest at the equator
     for (const c of dents) {
       const x = v.angleTo(c.c) / c.r;
       if (x < 1.3) k += c.depth * (.32 * Math.exp(-(((x - 1) / .16) ** 2)) - (1 - Math.min(1, x) ** 2));   // a bowl with a raised rim
@@ -511,7 +519,7 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
       const a = d.a / p.km, th = THREE.MathUtils.degToRad(d.at);
       const at = new THREE.Vector3(Math.cos(th), 0, Math.sin(th)).multiplyScalar(a).applyAxisAngle(new THREE.Vector3(1, 0, 0), d.incl || 0).applyAxisAngle(ZAX, p.tilt);
       if (p.yaw) at.applyAxisAngle(YAX, p.yaw);
-      const geo = d.round ? new THREE.SphereGeometry(1, 64, 44) : moonShape(d, i + 1);
+      const geo = d.round ? new THREE.SphereGeometry(1, 64, 44) : moonShape(d, i + 1, p);
       const mesh = new THREE.Mesh(geo, moonMaterial(d, p, i)); mesh.layers.set(1);
       mesh.material.uniforms.uPx.value = renderer.getPixelRatio();
       mesh.material.uniforms.uLo.value.copy(L0);          // object space is the fixed system frame
