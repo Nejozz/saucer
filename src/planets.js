@@ -81,7 +81,7 @@ export const PLANETS = {
     // brightness checked against Cassini (2004-2012): the rings are dimmer and greyer than the planet, B brightest, C dark grey
     rings: [{ km: 70700, w: 7600, a: .05, o: .05 }, { km: 83329, w: 17342, a: .25, o: .14 }, { km: 104790, w: 25580, a: 1.2, o: .93 }, { km: 119875, w: 4590, a: .06, o: .07 },
       { km: 127798, w: 11256, a: .72, o: .62 }, { km: 135263, w: 3023, a: .65, o: .58 }, { km: 140180, w: 50, a: .4 }],
-    ringCol: 0xb3a283, dust: [.25, .06], ringlets: 1,
+    ringCol: 0xb3a283, dust: [.25, .01], ringlets: 1,   // sharp edges: the soft ones ate into the gaps (Pan sat at the Encke Gap's edge)
     moons: [
       { a: 185539, r: 198, at: 60, round: true, herschel: 1, c: [0xcfccc6, 0x77737e] },                   // Mimas: one enormous crater
       { a: 238042, r: 252, at: 150, round: true, gain: .78, craters: .25, stripes: 1, c: [0xf4f7f8, 0xaec4d2] },   // Enceladus: the whitest thing here, tiger stripes at the south pole
@@ -521,6 +521,7 @@ export function makeVistas({ scene, camera, space, hud, renderer, ship }) {
       if (p.yaw) at.applyAxisAngle(YAX, p.yaw);
       const geo = d.round ? new THREE.SphereGeometry(1, 64, 44) : moonShape(d, i + 1, p);
       const mesh = new THREE.Mesh(geo, moonMaterial(d, p, i)); mesh.layers.set(1);
+      if (d.ridge) { mesh.material.transparent = true; mesh.renderOrder = 3; }   // ring moons sit in the ring plane: drawn after the rings, which would hide them from far away
       mesh.material.uniforms.uPx.value = renderer.getPixelRatio();
       mesh.material.uniforms.uLo.value.copy(L0);          // object space is the fixed system frame
       const tag = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelFor('MOON'), transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: false }));
